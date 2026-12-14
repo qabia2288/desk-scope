@@ -1,1 +1,68 @@
-# desk-scope
+# DeskScope
+
+**A privacy-first Windows system diagnostics and hardware overview app.**
+
+DeskScope is an open-source desktop application for understanding a Windows PC. It aims to turn system information and diagnostic signals into clear, actionable explanations without sending device data to a cloud service.
+
+> **Project status:** Early development. The first milestone is a reliable local system overview. Features are added only when they can be measured accurately and tested.
+
+## Goals
+
+- Local-first: system information stays on the device unless the user explicitly exports a report.
+- Read-only by default: no registry edits, service changes, driver installation, or automatic cleanup.
+- Honest measurements: unavailable metrics are shown as unavailable, never fabricated.
+- Useful explanations: make technical information understandable to everyday PC users.
+- Maintainable open source: documented architecture, automated tests, and welcoming contributions.
+
+## Planned features
+
+| Area | Initial scope |
+|---|---|
+| System overview | Windows version, device name, processor and logical core count |
+| Memory | Installed/available physical memory |
+| Storage | Fixed-volume capacity and free space |
+| Diagnostics | A small set of read-only checks with explanations |
+| Reports | User-initiated export with privacy review |
+| History | Optional local snapshots |
+
+GPU telemetry, temperatures, SMART health, driver management, startup management, and automated repair are not part of the initial milestone. They require hardware-specific validation and explicit safety design.
+
+## Technology
+
+- C# / .NET 10
+- WinUI 3 (Windows App SDK)
+- MVVM-oriented separation between UI and system services
+- xUnit for tests
+- GitHub Actions for continuous integration
+
+## Requirements
+
+- Windows 10 version 2004 (build 19041) or later; Windows 11 recommended
+- .NET 10 SDK for development
+- Visual Studio 2026 with the Windows App SDK / WinUI workload for IDE development
+
+## Build
+
+Open `DeskScope.sln` in Visual Studio on Windows, restore NuGet packages, then build the `DeskScope.App` project for x64.
+
+The app is currently in its foundation milestone. Packaging and signed distribution will be documented when the first usable preview is ready.
+
+## Privacy and security
+
+- No analytics or telemetry by default.
+- No account, login, or cloud dependency.
+- Reports must be generated only after an explicit user action.
+- Sensitive identifiers should be excluded or redacted from exported reports.
+- See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
+
+## Contributing
+
+Contributions are welcome once the public development roadmap is in place. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## License
+
+DeskScope is licensed under the MIT License. See [LICENSE](LICENSE).
+
+## Disclaimer
+
+DeskScope is an informational utility, not a hardware warranty or professional repair service. Sensor availability and system data vary by device, firmware, drivers, and Windows configuration.
