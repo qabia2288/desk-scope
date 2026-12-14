@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using DeskScope.Core.Diagnostics;
 using DeskScope.Core.Formatting;
 using DeskScope.Core.Models;
+using DeskScope.Core.Metrics;
 using DeskScope.Core.Reports;
 using Windows.Storage;
 using Windows.Storage.Pickers;
@@ -16,6 +17,9 @@ public sealed partial class MainWindow : Window
     private readonly ObservableCollection<VolumeViewModel> _volumes = [];
     private readonly ObservableCollection<GraphicsAdapterViewModel> _graphics = [];
     private readonly ObservableCollection<DiagnosticViewModel> _diagnostics = [];
+    private readonly ObservableCollection<HistoryBarViewModel> _historyBars = [];
+    private readonly SnapshotHistory _history = new();
+    private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _refreshTimer;
     private SystemSnapshot? _latestSnapshot;
     private IReadOnlyList<DiagnosticFinding> _latestFindings = [];
 
@@ -25,7 +29,12 @@ public sealed partial class MainWindow : Window
         StorageItems.ItemsSource = _volumes;
         GraphicsItems.ItemsSource = _graphics;
         DiagnosticsItems.ItemsSource = _diagnostics;
+        HistoryItems.ItemsSource = _historyBars;
         _ = RefreshAsync();
+        _refreshTimer = DispatcherQueue.CreateTimer();
+        _refreshTimer.Interval = TimeSpan.FromSeconds(5);
+        _refreshTimer.Tick += async (_, _) => await RefreshAsync();
+        _refreshTimer.Start();
     }
 
     private async void RefreshButton_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
@@ -70,14 +79,34 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private bool _isRefreshing;
+
     private async Task RefreshAsync()
     {
+        if (_isRefreshing)
+        {
+            return;
+        }
+
+        _isRefreshing = true;
         RefreshButton.IsEnabled = false;
         StatusText.Text = "Reading system information…";
         try
         {
             var snapshot = await _provider.CaptureAsync();
             _latestSnapshot = snapshot;
+            var sample = _history.Add(snapshot);
+            _historyBars.Add(new HistoryBarViewModel(
+                sample.CapturedAt.ToLocalTime().ToString("HH:mm:ss"),
+                Math.Max(2, sample.CpuUsagePercent),
+                Math.Max(2, sample.MemoryUsedPercent ?? 0),
+                sample.CpuUsagePercent,
+                sample.MemoryUsedPercent));
+            while (_historyBars.Count > 60)
+            {
+                _historyBars.RemoveAt(0);
+            }
+            HistorySummaryText.Text = $"Last {_historyBars.Count} samples · refreshed every 5 seconds";
             DeviceNameText.Text = snapshot.MachineName;
             OsText.Text = snapshot.OperatingSystem;
             ProcessorText.Text = $"Processor: {snapshot.ProcessorName}";
@@ -139,6 +168,7 @@ public sealed partial class MainWindow : Window
         finally
         {
             RefreshButton.IsEnabled = true;
+            _isRefreshing = false;
         }
     }
 
@@ -151,4 +181,16 @@ public sealed partial class MainWindow : Window
         string StatusText);
 
     private sealed record DiagnosticViewModel(string Title, string Description, string Severity);
+
+    private sealed record HistoryBarViewModel(
+        string Time,
+        double CpuBarHeight,
+        double MemoryBarHeight,
+        double CpuPercent,
+        double? MemoryPercent)
+    {
+        public string Tooltip => MemoryPercent is null
+            ? $"{Time} · CPU {CpuPercent:0}% · memory unavailable"
+            : $"{Time} · CPU {CpuPercent:0}% · memory used {MemoryPercent:0}%";
+    }
 }

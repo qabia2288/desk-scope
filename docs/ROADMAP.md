@@ -24,6 +24,7 @@
 - [ ] Privacy redaction tests
 
 ## Milestone 3 — History
+- [x] In-memory rolling CPU and memory history (last 60 samples)
 - [ ] Opt-in local snapshots
 - [ ] SQLite storage adapter
 - [ ] Retention and deletion controls

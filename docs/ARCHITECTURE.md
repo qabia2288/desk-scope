@@ -32,3 +32,6 @@ Core evaluates the latest snapshot using simple advisory thresholds: available p
 
 ## Report export
 The Core report writer produces JSON and standalone HTML from an immutable snapshot and diagnostic findings. Reports are generated only after the user invokes the save picker. The default schema intentionally omits the machine name and volume labels. HTML values from hardware metadata are encoded before insertion. The UI uses the Windows file save picker and writes only to the destination selected by the user.
+
+## Resource history
+The Core `SnapshotHistory` keeps a bounded queue of resource samples. The WinUI app samples on a five-second dispatcher timer and displays up to 60 CPU and memory samples. This first history implementation is session-only: no database, files, background service, or network transfer is used. Samples disappear when the app closes.

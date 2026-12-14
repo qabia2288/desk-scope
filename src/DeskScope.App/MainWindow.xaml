@@ -117,6 +117,42 @@
                 </Grid>
                 <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Resource history" FontSize="20" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="HistorySummaryText" Grid.Column="1" Text="Collecting samples…" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="14" Padding="16">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="CPU usage" FontWeight="SemiBold"/>
+                                <TextBlock Text="Memory used" Grid.Column="1" FontWeight="SemiBold"/>
+                            </Grid>
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <ItemsControl x:Name="HistoryItems">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="3"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Width="12" Height="104" VerticalAlignment="Bottom" ToolTipService.ToolTip="{Binding Tooltip}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border VerticalAlignment="Bottom" Height="{Binding CpuBarHeight}" Background="#7C9CFF" CornerRadius="2,2,0,0" Margin="0,0,1,0"/>
+                                                <Border Grid.Column="1" VerticalAlignment="Bottom" Height="{Binding MemoryBarHeight}" Background="#58C6A8" CornerRadius="2,2,0,0" Margin="1,0,0,0"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <TextBlock Text="Bars show the last 60 samples in this session. History stays in memory and is cleared when the app closes." TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="Storage volumes" FontSize="20" FontWeight="SemiBold"/>
                         <TextBlock x:Name="UpdatedText" Grid.Column="1" Text="Not yet updated" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
                     </Grid>
