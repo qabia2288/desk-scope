@@ -21,6 +21,8 @@ public sealed partial class MainWindow : Window
     private readonly ObservableCollection<DiagnosticViewModel> _diagnostics = [];
     private readonly ObservableCollection<HistoryBarViewModel> _historyBars = [];
     private readonly ObservableCollection<ProcessViewModel> _processes = [];
+    private readonly ObservableCollection<HardwareItemViewModel> _hardwareItems = [];
+    private bool _hardwareLoaded;
     private readonly SnapshotHistory _history = new();
     private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _refreshTimer;
     private bool _isRefreshing;
@@ -35,6 +37,7 @@ public sealed partial class MainWindow : Window
         DiagnosticsItems.ItemsSource = _diagnostics;
         HistoryItems.ItemsSource = _historyBars;
         ProcessItems.ItemsSource = _processes;
+        HardwareItems.ItemsSource = _hardwareItems;
         ProcessSortSelector.Items.Add("Memory usage");
         ProcessSortSelector.Items.Add("CPU usage");
         ProcessSortSelector.SelectedIndex = 0;
@@ -47,6 +50,33 @@ public sealed partial class MainWindow : Window
     }
 
     private async void RefreshButton_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
+
+    private async void HardwareRefreshButton_Click(object sender, RoutedEventArgs e) => await LoadHardwareInventoryAsync();
+
+    private async Task LoadHardwareInventoryAsync()
+    {
+        HardwareRefreshButton.IsEnabled = false;
+        HardwareStatusText.Text = "Reading hardware inventory from Windows…";
+        try
+        {
+            var inventory = await Task.Run(HardwareInventoryReader.Read);
+            _hardwareItems.Clear();
+            foreach (var item in inventory)
+                _hardwareItems.Add(new HardwareItemViewModel(item.Category, item.Name, item.Value));
+            HardwareStatusText.Text = inventory.Count == 0
+                ? "Windows did not report hardware inventory details."
+                : $"Loaded {inventory.Count} hardware details locally. Serial numbers are not collected.";
+        }
+        catch (Exception)
+        {
+            HardwareStatusText.Text = "Hardware inventory could not be read. Other system information remains available.";
+        }
+        finally
+        {
+            _hardwareLoaded = true;
+            HardwareRefreshButton.IsEnabled = true;
+        }
+    }
 
     private async void ProcessSortSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -160,6 +190,7 @@ public sealed partial class MainWindow : Window
         try
         {
             var snapshot = await _provider.CaptureAsync();
+            if (!_hardwareLoaded) await LoadHardwareInventoryAsync();
             var sortByCpu = ProcessSortSelector.SelectedIndex == 1;
             var topProcesses = await Task.Run(() => _processMonitor.ReadTop(10, sortByCpu));
             _latestSnapshot = snapshot;
@@ -269,6 +300,8 @@ public sealed partial class MainWindow : Window
     private sealed record DiagnosticViewModel(string Title, string Description, string Severity);
 
     private sealed record ProcessViewModel(string Name, string ProcessId, string MemoryText, string CpuText);
+
+    private sealed record HardwareItemViewModel(string Category, string Name, string Value);
 
     private sealed record HistoryBarViewModel(
         string Time,

@@ -206,7 +206,36 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                <StackPanel Spacing="12">
+                                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="Hardware inventory" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock Text="Processor, memory modules, motherboard, firmware and device model." FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                        </StackPanel>
+                        <Button x:Name="HardwareRefreshButton" Grid.Column="1" Click="HardwareRefreshButton_Click" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE72C;"/><TextBlock Text="Rescan"/></StackPanel>
+                        </Button>
+                    </Grid>
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="14" Padding="16">
+                        <StackPanel Spacing="4">
+                            <ItemsControl x:Name="HardwareItems">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="0,9">
+                                            <Grid ColumnDefinitions="150,*,Auto" ColumnSpacing="12">
+                                                <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Value}" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Name="HardwareStatusText" Text="Hardware inventory has not been loaded." TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+<StackPanel Spacing="12">
                     <TextBlock Text="Graphics adapters" FontSize="20" FontWeight="SemiBold"/>
                     <ItemsControl x:Name="GraphicsItems">
                         <ItemsControl.ItemTemplate>
