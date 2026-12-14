@@ -327,7 +327,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <TextBlock Text="Physical disks" FontSize="20" FontWeight="SemiBold" Margin="0,14,0,0"/>
-                    <TextBlock Text="Device-level metadata reported by Windows. Physical disks are not automatically mapped to drive letters." TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                    <TextBlock Text="Windows WMI associations map mounted drive letters to physical disks where available. Missing mappings are shown as unavailable, never guessed." TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                     <ItemsControl x:Name="PhysicalDiskItems">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

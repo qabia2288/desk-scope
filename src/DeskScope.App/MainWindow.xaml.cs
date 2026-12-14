@@ -118,32 +118,44 @@ public sealed partial class MainWindow : Window
     private async Task LoadStorageInventoryAsync()
     {
         StorageRefreshButton.IsEnabled = false;
-        PhysicalDiskStatusText.Text = "Reading physical disk metadata from Windows…";
+        PhysicalDiskStatusText.Text = "Reading physical disks and Windows volume associations…";
         try
         {
-            var devices = await Task.Run(PhysicalStorageDeviceReader.Read);
+            var inventory = await Task.Run(() => (
+                Devices: PhysicalStorageDeviceReader.Read(),
+                Mapping: PhysicalStorageMappingReader.Read()));
+            var devices = inventory.Devices;
+            var mapping = inventory.Mapping;
+            var volumesByDisk = mapping.Mappings
+                .GroupBy(item => item.DiskIndex)
+                .ToDictionary(
+                    group => group.Key,
+                    group => string.Join(", ", group.Select(item => item.DriveLetter)
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)));
+
             _physicalDisks.Clear();
             foreach (var device in devices)
             {
-                var capacity = device.CapacityBytes is ulong bytes
-                    ? ByteFormatter.Format(bytes)
-                    : "Capacity not reported";
+                var capacity = device.CapacityBytes is ulong bytes ? ByteFormatter.Format(bytes) : "Capacity not reported";
+                var volumeText = mapping.IsAvailable
+                    ? volumesByDisk.TryGetValue(device.Index, out var letters) ? $"Volumes: {letters}" : "No mounted drive letters mapped"
+                    : "Volume mapping unavailable";
                 var details = string.Join(" · ", new[]
                 {
-                    device.Manufacturer,
-                    device.InterfaceType,
-                    device.MediaType,
-                    capacity
+                    device.Manufacturer, device.InterfaceType, device.MediaType, capacity, volumeText
                 }.Where(value => !string.IsNullOrWhiteSpace(value) && value != "Not reported"));
                 _physicalDisks.Add(new PhysicalDiskViewModel(
-                    $"Disk {device.Index}",
-                    device.Model,
+                    $"Disk {device.Index}", device.Model,
                     details.Length == 0 ? "Windows did not report additional details" : details));
             }
 
+            var mappingStatus = mapping.IsAvailable
+                ? $"{mapping.Mappings.Count} volume-to-disk association(s) found."
+                : "Windows did not expose volume-to-disk association data.";
             PhysicalDiskStatusText.Text = devices.Count == 0
-                ? "Windows did not report physical disk metadata through WMI. Volume information above remains available."
-                : $"Windows reported {devices.Count} physical disk(s). Disk serial numbers and SMART health are not collected.";
+                ? $"Windows did not report physical disk metadata through WMI. {mappingStatus} Volume information above remains available."
+                : $"Windows reported {devices.Count} physical disk(s). {mappingStatus} Disk serial numbers and SMART health are not collected.";
         }
         catch (Exception)
         {
