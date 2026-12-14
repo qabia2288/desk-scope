@@ -19,6 +19,7 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 - User-reviewed JSON and HTML report preview before saving; machine name and volume labels are excluded by default.
 - Dedicated Monitoring section with rolling in-session CPU, memory, and network-throughput history, five-second sampling, and aggregate Ethernet/Wi-Fi download/upload rates.
 - Advisory detection of sustained high CPU or memory usage (not one-off spikes).
+- On-demand summaries of recent Warning, Error, and Critical events from the Windows System and Application logs; event messages and payloads are not read.
 - Read-only top-process overview with best-effort CPU usage between refreshes and sorting by CPU or memory; no process termination or modification.
 - Network adapter inventory with interface type, operational status, and reported link speed; MAC and IP addresses are not collected.
 - Local refresh with no telemetry or network dependency.
