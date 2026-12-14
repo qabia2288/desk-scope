@@ -13,7 +13,7 @@ public sealed class ProcessMonitor
 {
     private readonly Dictionary<int, PreviousProcessSample> _previousSamples = [];
 
-    public IReadOnlyList<ProcessMemorySummary> ReadTopByMemory(int limit = 10)
+    public IReadOnlyList<ProcessMemorySummary> ReadTop(int limit = 10, bool sortByCpu = false)
     {
         if (limit <= 0)
         {
@@ -72,8 +72,13 @@ public sealed class ProcessMonitor
             _previousSamples.Remove(staleId);
         }
 
-        return summaries
-            .OrderByDescending(process => process.WorkingSetBytes)
+        var ordered = sortByCpu
+            ? summaries.OrderByDescending(process => process.CpuUsagePercent ?? -1)
+                .ThenByDescending(process => process.WorkingSetBytes)
+            : summaries.OrderByDescending(process => process.WorkingSetBytes)
+                .ThenByDescending(process => process.CpuUsagePercent ?? -1);
+
+        return ordered
             .ThenBy(process => process.Name, StringComparer.OrdinalIgnoreCase)
             .Take(limit)
             .ToArray();

@@ -175,9 +175,10 @@
                     <TextBlock x:Name="StatusText" Text="System data is read locally. No information is uploaded." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                 </StackPanel>
                 <StackPanel Spacing="12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="Top processes by memory" FontSize="20" FontWeight="SemiBold"/>
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                        <TextBlock Text="Top processes" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <TextBlock x:Name="ProcessSummaryText" Grid.Column="1" Text="Reading process list…" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="ProcessSortSelector" Grid.Column="2" MinWidth="140" PlaceholderText="Sort by"/>
                     </Grid>
                     <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="14" Padding="16">
                         <StackPanel Spacing="8">

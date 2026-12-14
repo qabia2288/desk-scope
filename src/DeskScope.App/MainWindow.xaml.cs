@@ -35,6 +35,10 @@ public sealed partial class MainWindow : Window
         DiagnosticsItems.ItemsSource = _diagnostics;
         HistoryItems.ItemsSource = _historyBars;
         ProcessItems.ItemsSource = _processes;
+        ProcessSortSelector.Items.Add("Memory usage");
+        ProcessSortSelector.Items.Add("CPU usage");
+        ProcessSortSelector.SelectedIndex = 0;
+        ProcessSortSelector.SelectionChanged += ProcessSortSelector_SelectionChanged;
         _ = RefreshAsync();
         _refreshTimer = DispatcherQueue.CreateTimer();
         _refreshTimer.Interval = TimeSpan.FromSeconds(5);
@@ -43,6 +47,14 @@ public sealed partial class MainWindow : Window
     }
 
     private async void RefreshButton_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
+
+    private async void ProcessSortSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isRefreshing && ProcessSortSelector.SelectedIndex >= 0)
+        {
+            await RefreshAsync();
+        }
+    }
 
     private async void ExportButton_Click(object sender, RoutedEventArgs e)
     {
@@ -148,7 +160,8 @@ public sealed partial class MainWindow : Window
         try
         {
             var snapshot = await _provider.CaptureAsync();
-            var topProcesses = await Task.Run(() => _processMonitor.ReadTopByMemory(10));
+            var sortByCpu = ProcessSortSelector.SelectedIndex == 1;
+            var topProcesses = await Task.Run(() => _processMonitor.ReadTop(10, sortByCpu));
             _latestSnapshot = snapshot;
             var sample = _history.Add(snapshot);
             _historyBars.Add(new HistoryBarViewModel(
@@ -173,7 +186,9 @@ public sealed partial class MainWindow : Window
             }
             ProcessSummaryText.Text = topProcesses.Count == 0
                 ? "No process details available"
-                : $"Top {topProcesses.Count} by working-set memory";
+                : sortByCpu
+                    ? $"Top {topProcesses.Count} by CPU usage"
+                    : $"Top {topProcesses.Count} by working-set memory";
             DeviceNameText.Text = snapshot.MachineName;
             OsText.Text = snapshot.OperatingSystem;
             ProcessorText.Text = $"Processor: {snapshot.ProcessorName}";
