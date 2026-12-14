@@ -16,7 +16,7 @@
 - [x] Hardware inventory for CPU, RAM modules, motherboard, BIOS, and computer model
 - [x] Sidebar navigation to Overview, Hardware, Monitoring, Storage, and Diagnostics
 - [x] Dedicated Monitoring section for session history and top processes
-- [x] Read-only top process list sorted by working-set memory
+- [x] Read-only top process list with CPU and working-set memory sorting
 - [ ] GPU temperatures and utilization through a validated sensor integration
 
 ## Milestone 2 — Diagnostics

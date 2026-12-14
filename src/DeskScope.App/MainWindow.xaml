@@ -161,7 +161,6 @@
                     </Border>
                 </StackPanel>
                 </StackPanel>
-                </StackPanel>
                 <StackPanel x:Name="StorageSection" Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="Storage volumes" FontSize="20" FontWeight="SemiBold"/>
