@@ -1,4 +1,5 @@
 using System.Management;
+using System.Net.NetworkInformation;
 
 namespace DeskScope.Windows;
 
@@ -55,7 +56,44 @@ public static class HardwareInventoryReader
             Add(items, "Firmware", "BIOS version", Value(item, "SMBIOSBIOSVersion"));
             Add(items, "Firmware", "BIOS release date", FormatWmiDate(Value(item, "ReleaseDate")));
         });
+        ReadNetworkAdapters(items);
         return items;
+    }
+
+    private static void ReadNetworkAdapters(List<HardwareInventoryItem> items)
+    {
+        try
+        {
+            foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (adapter.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel)
+                    continue;
+
+                try
+                {
+                    var speed = adapter.Speed > 0 ? FormatLinkSpeed(adapter.Speed) : "Speed not reported";
+                    var value = $"{adapter.NetworkInterfaceType} · {adapter.OperationalStatus} · {speed}";
+                    Add(items, "Network adapter", adapter.Name, value);
+                }
+                catch (NetworkInformationException)
+                {
+                    Add(items, "Network adapter", adapter.Name, "Some adapter details are unavailable");
+                }
+            }
+        }
+        catch (NetworkInformationException)
+        {
+            Add(items, "Network adapter", "Status", "Windows did not provide network adapter information");
+        }
+    }
+
+    private static string FormatLinkSpeed(long bitsPerSecond)
+    {
+        const double megabit = 1_000_000d;
+        const double gigabit = 1_000_000_000d;
+        return bitsPerSecond >= gigabit
+            ? $"{bitsPerSecond / gigabit:0.##} Gbps"
+            : $"{bitsPerSecond / megabit:0.##} Mbps";
     }
 
     private static void ReadQuery(List<HardwareInventoryItem> items, string category, string query, Action<ManagementBaseObject> read)
