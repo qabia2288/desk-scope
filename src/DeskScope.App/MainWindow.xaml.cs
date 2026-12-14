@@ -130,8 +130,9 @@ public sealed partial class MainWindow : Window
                 .GroupBy(item => item.DiskIndex)
                 .ToDictionary(
                     group => group.Key,
-                    group => string.Join(", ", group.Select(item => item.DriveLetter)
-                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                    group => string.Join(", ", group
+                        .GroupBy(item => item.DriveLetter, StringComparer.OrdinalIgnoreCase)
+                        .Select(items => FormatStorageMapping(items.First()))
                         .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)));
 
             _physicalDisks.Clear();
@@ -166,6 +167,18 @@ public sealed partial class MainWindow : Window
             _storageInventoryLoaded = true;
             StorageRefreshButton.IsEnabled = true;
         }
+    }
+
+    private static string FormatStorageMapping(PhysicalStorageVolumeMapping mapping)
+    {
+        var details = new List<string>();
+        if (mapping.PartitionIndex is int index) details.Add($"partition {index}");
+        if (mapping.PartitionSizeBytes is ulong size) details.Add(ByteFormatter.Format(size));
+        if (mapping.IsPrimaryPartition == true) details.Add("primary");
+        if (mapping.IsBootPartition == true) details.Add("boot");
+        if (!string.IsNullOrWhiteSpace(mapping.PartitionType) && mapping.PartitionType != "Not reported")
+            details.Add(mapping.PartitionType);
+        return details.Count == 0 ? mapping.DriveLetter : $"{mapping.DriveLetter} ({string.Join(", ", details)})";
     }
 
     private async void ProcessSortSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)

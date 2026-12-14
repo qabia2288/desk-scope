@@ -12,7 +12,7 @@ public static class PhysicalStorageMappingReader
     {
         try
         {
-            var partitionToDisk = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var partitionToDisk = new Dictionary<string, PartitionInfo>(StringComparer.OrdinalIgnoreCase);
             using (var searcher = new ManagementObjectSearcher("SELECT Antecedent, Dependent FROM Win32_DiskDriveToDiskPartition"))
             using (var associations = searcher.Get())
             {
@@ -31,7 +31,21 @@ public static class PhysicalStorageMappingReader
                             partition.Get();
                             if (int.TryParse(disk["Index"]?.ToString(), out var diskIndex) &&
                                 partition["DeviceID"]?.ToString() is { Length: > 0 } partitionId)
-                                partitionToDisk[partitionId] = diskIndex;
+                            {
+                                int? partitionIndex = int.TryParse(partition["Index"]?.ToString(), out var parsedIndex)
+                                    ? parsedIndex
+                                    : null;
+                                ulong? partitionSize = ulong.TryParse(partition["Size"]?.ToString(), out var parsedSize)
+                                    ? parsedSize
+                                    : null;
+                                partitionToDisk[partitionId] = new PartitionInfo(
+                                    diskIndex,
+                                    partitionIndex,
+                                    partitionSize,
+                                    partition["Type"]?.ToString() ?? "Not reported",
+                                    ReadNullableBoolean(partition["BootPartition"]),
+                                    ReadNullableBoolean(partition["PrimaryPartition"]));
+                            }
                         }
                         catch (ManagementException) { }
                         catch (UnauthorizedAccessException) { }
@@ -59,8 +73,15 @@ public static class PhysicalStorageMappingReader
                             var partitionId = partition["DeviceID"]?.ToString();
                             var driveLetter = logicalDisk["DeviceID"]?.ToString();
                             if (!string.IsNullOrWhiteSpace(partitionId) && !string.IsNullOrWhiteSpace(driveLetter) &&
-                                partitionToDisk.TryGetValue(partitionId, out var diskIndex))
-                                mappings.Add(new PhysicalStorageVolumeMapping(diskIndex, driveLetter));
+                                partitionToDisk.TryGetValue(partitionId, out var partitionInfo))
+                                mappings.Add(new PhysicalStorageVolumeMapping(
+                                    partitionInfo.DiskIndex,
+                                    driveLetter,
+                                    partitionInfo.PartitionIndex,
+                                    partitionInfo.SizeBytes,
+                                    partitionInfo.Type,
+                                    partitionInfo.IsBootPartition,
+                                    partitionInfo.IsPrimaryPartition));
                         }
                         catch (ManagementException) { }
                         catch (UnauthorizedAccessException) { }
@@ -82,6 +103,17 @@ public static class PhysicalStorageMappingReader
         }
     }
 
+    private static bool? ReadNullableBoolean(object? value) =>
+        bool.TryParse(value?.ToString(), out var parsed) ? parsed : null;
+
+    private sealed record PartitionInfo(
+        int DiskIndex,
+        int? PartitionIndex,
+        ulong? SizeBytes,
+        string Type,
+        bool? IsBootPartition,
+        bool? IsPrimaryPartition);
+
     private sealed class MappingKeyComparer : IEqualityComparer<(int DiskIndex, string DriveLetter)>
     {
         public bool Equals((int DiskIndex, string DriveLetter) x, (int DiskIndex, string DriveLetter) y) =>
@@ -92,5 +124,5 @@ public static class PhysicalStorageMappingReader
     }
 }
 
-public sealed record PhysicalStorageVolumeMapping(int DiskIndex, string DriveLetter);
+public sealed record PhysicalStorageVolumeMapping(\n    int DiskIndex,\n    string DriveLetter,\n    int? PartitionIndex,\n    ulong? PartitionSizeBytes,\n    string PartitionType,\n    bool? IsBootPartition,\n    bool? IsPrimaryPartition);
 public sealed record PhysicalStorageMappingResult(bool IsAvailable, IReadOnlyList<PhysicalStorageVolumeMapping> Mappings);
