@@ -14,6 +14,15 @@ public static class HardwareInventoryReader
             Add(items, "Computer", "Model", Value(item, "Model"));
             Add(items, "Computer", "System type", Value(item, "SystemType"));
         });
+        ReadQuery(items, "Operating system", "SELECT Caption, Version, BuildNumber, OSArchitecture, InstallDate, LastBootUpTime FROM Win32_OperatingSystem", item =>
+        {
+            Add(items, "Operating system", "Edition", Value(item, "Caption"));
+            Add(items, "Operating system", "Version", Value(item, "Version"));
+            Add(items, "Operating system", "Build", Value(item, "BuildNumber"));
+            Add(items, "Operating system", "Architecture", Value(item, "OSArchitecture"));
+            Add(items, "Operating system", "Install date", FormatWmiDate(Value(item, "InstallDate")));
+            Add(items, "Operating system", "Last boot", FormatWmiDateTime(Value(item, "LastBootUpTime")));
+        });
         ReadQuery(items, "Processor", "SELECT Name, Manufacturer, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, SocketDesignation FROM Win32_Processor", item =>
         {
             Add(items, "Processor", "Model", Value(item, "Name"));
@@ -97,6 +106,13 @@ public static class HardwareInventoryReader
     {
         if (value == "Not reported") return value;
         try { return ManagementDateTimeConverter.ToDateTime(value).ToString("yyyy-MM-dd"); }
+        catch (Exception) { return "Not reported"; }
+    }
+
+    private static string FormatWmiDateTime(string value)
+    {
+        if (value == "Not reported") return value;
+        try { return ManagementDateTimeConverter.ToDateTime(value).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"); }
         catch (Exception) { return "Not reported"; }
     }
 }
