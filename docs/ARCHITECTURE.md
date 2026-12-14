@@ -22,4 +22,4 @@ DeskScope separates platform-neutral domain logic from Windows-specific system a
 - Missing metrics are represented as unavailable rather than guessed.
 
 ## Initial measurement scope
-The first provider reports OS description, processor identifier when exposed by Windows, logical processor count, physical memory, fixed-volume capacity, and process CPU utilization over a short sampling interval. Process CPU utilization is not total machine CPU utilization and must be labelled accordingly until a system-wide counter is implemented and validated.
+The first provider reports OS description, processor identifier when exposed by Windows, logical processor count, total physical memory, fixed-volume capacity, and system-wide CPU utilization. CPU utilization is sampled over a short interval with the Windows `GetSystemTimes` API. The calculation accounts for the fact that Windows kernel time includes idle time; deterministic edge cases are covered by Core unit tests.

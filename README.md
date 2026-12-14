@@ -6,6 +6,14 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 
 > **Project status:** Early development. The first milestone is a reliable local system overview. Features are added only when they can be measured accurately and tested.
 
+## Current capabilities
+
+- Windows and device summary, including processor information and logical core count.
+- Physical memory totals and currently available memory.
+- Fixed storage volume capacity, free space, and usage percentage.
+- System-wide CPU utilization sampled through the Windows API.
+- Local refresh with no telemetry or network dependency.
+
 ## Goals
 
 - Local-first: system information stays on the device unless the user explicitly exports a report.
@@ -16,16 +24,14 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 
 ## Planned features
 
-| Area | Initial scope |
+| Area | Next scope |
 |---|---|
-| System overview | Windows version, device name, processor and logical core count |
-| Memory | Installed/available physical memory |
-| Storage | Fixed-volume capacity and free space |
+| Hardware | GPU details with graceful unsupported-device handling |
 | Diagnostics | A small set of read-only checks with explanations |
 | Reports | User-initiated export with privacy review |
 | History | Optional local snapshots |
 
-GPU telemetry, temperatures, SMART health, driver management, startup management, and automated repair are not part of the initial milestone. They require hardware-specific validation and explicit safety design.
+GPU telemetry, temperatures, SMART health, driver management, startup management, and automated repair are not part of the current milestone. They require hardware-specific validation and explicit safety design.
 
 ## Technology
 

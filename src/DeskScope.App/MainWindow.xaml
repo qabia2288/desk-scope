@@ -101,9 +101,9 @@
                     </Border>
                     <Border Grid.Column="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="14" Padding="18">
                         <StackPanel Spacing="9">
-                            <TextBlock Text="APP CPU SAMPLE" FontSize="10" CharacterSpacing="110" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                            <TextBlock x:Name="CpuSampleValueText" Text="—" FontSize="26" FontWeight="SemiBold"/>
-                            <TextBlock Text="DeskScope process only" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                            <TextBlock Text="SYSTEM CPU" FontSize="10" CharacterSpacing="110" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                            <TextBlock x:Name="SystemCpuValueText" Text="—" FontSize="26" FontWeight="SemiBold"/>
+                            <TextBlock Text="Whole PC utilization" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                         </StackPanel>
                     </Border>
                 </Grid>

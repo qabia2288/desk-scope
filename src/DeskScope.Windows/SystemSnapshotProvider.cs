@@ -1,6 +1,6 @@
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 using DeskScope.Core.Abstractions;
+using DeskScope.Core.Metrics;
 using DeskScope.Core.Models;
 
 namespace DeskScope.Windows;
@@ -9,7 +9,7 @@ public sealed class SystemSnapshotProvider : ISystemSnapshotProvider
 {
     public async Task<SystemSnapshot> CaptureAsync(CancellationToken cancellationToken = default)
     {
-        var cpuUsage = await ReadProcessCpuUsageAsync(cancellationToken).ConfigureAwait(false);
+        var cpuUsage = await ReadSystemCpuUsageAsync(cancellationToken).ConfigureAwait(false);
         var memory = ReadMemory();
         var volumes = DriveInfo.GetDrives()
             .Where(drive => drive.IsReady && drive.DriveType == DriveType.Fixed)
@@ -32,19 +32,28 @@ public sealed class SystemSnapshotProvider : ISystemSnapshotProvider
             volumes);
     }
 
-    private static async Task<double> ReadProcessCpuUsageAsync(CancellationToken cancellationToken)
+    private static async Task<double> ReadSystemCpuUsageAsync(CancellationToken cancellationToken)
     {
-        using var process = Process.GetCurrentProcess();
-        var startCpu = process.TotalProcessorTime;
-        var timer = Stopwatch.StartNew();
+        if (!GetSystemTimes(out var idleBefore, out var kernelBefore, out var userBefore))
+        {
+            return 0;
+        }
 
         await Task.Delay(TimeSpan.FromMilliseconds(350), cancellationToken).ConfigureAwait(false);
-        process.Refresh();
 
-        var used = (process.TotalProcessorTime - startCpu).TotalMilliseconds;
-        var capacity = timer.Elapsed.TotalMilliseconds * Environment.ProcessorCount;
-        return capacity <= 0 ? 0 : Math.Clamp(used / capacity * 100, 0, 100);
+        if (!GetSystemTimes(out var idleAfter, out var kernelAfter, out var userAfter))
+        {
+            return 0;
+        }
+
+        return CpuUsageCalculator.CalculatePercent(
+            GetDelta(idleBefore.ToUInt64(), idleAfter.ToUInt64()),
+            GetDelta(kernelBefore.ToUInt64(), kernelAfter.ToUInt64()),
+            GetDelta(userBefore.ToUInt64(), userAfter.ToUInt64()));
     }
+
+    private static ulong GetDelta(ulong before, ulong after) =>
+        after >= before ? after - before : 0;
 
     private static (ulong Total, ulong Available) ReadMemory()
     {
@@ -61,6 +70,16 @@ public sealed class SystemSnapshotProvider : ISystemSnapshotProvider
         catch (UnauthorizedAccessException) { return "Local volume"; }
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FileTime
+    {
+        public uint LowDateTime;
+        public uint HighDateTime;
+
+        public readonly ulong ToUInt64() =>
+            ((ulong)HighDateTime << 32) | LowDateTime;
+    }
+
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     private struct MemoryStatusEx
     {
@@ -74,6 +93,13 @@ public sealed class SystemSnapshotProvider : ISystemSnapshotProvider
         public ulong AvailableVirtual;
         public ulong AvailableExtendedVirtual;
     }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetSystemTimes(
+        out FileTime idleTime,
+        out FileTime kernelTime,
+        out FileTime userTime);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

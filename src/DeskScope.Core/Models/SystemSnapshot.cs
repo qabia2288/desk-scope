@@ -6,7 +6,7 @@ public sealed record SystemSnapshot(
     string MachineName,
     string ProcessorName,
     int LogicalProcessorCount,
-    double CpuUsagePercent,
+    double SystemCpuUsagePercent,
     ulong TotalMemoryBytes,
     ulong AvailableMemoryBytes,
     IReadOnlyList<StorageVolume> Volumes);

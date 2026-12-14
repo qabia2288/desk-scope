@@ -34,7 +34,7 @@ public sealed partial class MainWindow : Window
             MemoryDetailText.Text = snapshot.AvailableMemoryBytes == 0
                 ? "Available memory not reported"
                 : $"{ByteFormatter.Format(snapshot.AvailableMemoryBytes)} available";
-            CpuSampleValueText.Text = $"{snapshot.CpuUsagePercent:0}%";
+            SystemCpuValueText.Text = $"{snapshot.SystemCpuUsagePercent:0}%";
             UpdatedText.Text = $"Updated {snapshot.CapturedAt.ToLocalTime():HH:mm:ss}";
 
             _volumes.Clear();
@@ -46,7 +46,7 @@ public sealed partial class MainWindow : Window
                     $"{ByteFormatter.Format(volume.AvailableBytes)} free",
                     volume.UsedPercent));
             }
-            StatusText.Text = "Information is read locally. CPU sample represents DeskScope's own process, not total system utilization.";
+            StatusText.Text = "Information is read locally. CPU sample represents total system utilization.";
         }
         catch (Exception ex)
         {
