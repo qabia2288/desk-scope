@@ -56,7 +56,7 @@ public static class WindowsEventSummaryReader
                         _ => "Other"
                     };
 
-                    var createdAt = record.TimeCreated is DateTime time
+                    DateTimeOffset? createdAt = record.TimeCreated is DateTime time
                         ? new DateTimeOffset(time.ToUniversalTime())
                         : null;
 
