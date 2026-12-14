@@ -31,3 +31,14 @@ jobs:
           dotnet-version: 10.0.x
       - name: Build Windows collector
         run: dotnet build src/DeskScope.Windows/DeskScope.Windows.csproj --configuration Release
+
+  app-build:
+    name: Build WinUI application
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build DeskScope app (x64)
+        run: dotnet build src/DeskScope.App/DeskScope.App.csproj --configuration Release -p:Platform=x64
