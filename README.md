@@ -11,15 +11,16 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 - Windows and device summary, including processor information and logical core count.
 - Physical memory totals and currently available memory.
 - Fixed storage volume capacity, free space, usage percentage, file system, and drive type.
-- Physical disk model, manufacturer, interface/media descriptors, and capacity through a separate best-effort WMI inventory; no serial numbers or SMART-health claims.
+- Physical disk model, manufacturer, interface/media descriptors, capacity, and best-effort volume/partition mapping through Windows WMI; no serial numbers or SMART-health claims.
 - System-wide CPU utilization sampled through the Windows API.
-- Hardware inventory from Windows WMI: processor model/core counts/clock descriptor, RAM module capacity and speed, motherboard model, BIOS version, and computer model (no serial numbers collected).
+- Hardware inventory from Windows WMI: processor model/core counts/clock descriptor, RAM module capacity and speed, motherboard model, BIOS version, computer model, and Windows edition/build/architecture/install/boot details (no serial numbers collected).
 - Graphics adapter names, driver versions, video processor descriptors, and device status when Windows WMI reports them.
 - Advisory low-memory and low-storage-space checks with warning and critical levels.
 - User-reviewed JSON and HTML report preview before saving; machine name and volume labels are excluded by default.
 - Dedicated Monitoring section with rolling in-session CPU, memory, and network-throughput history, five-second sampling, and aggregate Ethernet/Wi-Fi download/upload rates.
 - Advisory detection of sustained high CPU or memory usage (not one-off spikes).
 - Read-only top-process overview with best-effort CPU usage between refreshes and sorting by CPU or memory; no process termination or modification.
+- Network adapter inventory with interface type, operational status, and reported link speed; MAC and IP addresses are not collected.
 - Local refresh with no telemetry or network dependency.
 
 ## Goals
@@ -34,12 +35,12 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 
 | Area | Next scope |
 |---|---|
-| Hardware | Validated sensor telemetry and deeper storage-device mapping |
+| Hardware | Validated sensor telemetry and stronger validation across Windows storage layouts |
 | Diagnostics | Advisory memory and storage space thresholds; no automatic cleanup or system changes |
 | Reports | User-initiated JSON and HTML export with basic privacy minimization |
 | History | Bounded in-session CPU, memory, and network throughput samples; no persistence |
 
-GPU temperature/utilization telemetry, SMART health, physical-disk-to-volume mapping, driver management, startup management, and automated repair are not part of the current milestone. Standard WMI metadata is not a reliable source for GPU sensor readings; sensor support needs a separate hardware-specific design and validation.
+GPU temperature/utilization telemetry, SMART health, driver management, startup management, and automated repair are not part of the current milestone. Physical-disk-to-volume mapping is best-effort WMI association data and may be unavailable on some storage configurations. Standard WMI metadata is not a reliable source for GPU sensor readings; sensor support needs a separate hardware-specific design and validation.
 
 ## Technology
 
