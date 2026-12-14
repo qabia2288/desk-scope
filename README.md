@@ -16,6 +16,7 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 - Advisory low-memory and low-storage-space checks with warning and critical levels.
 - User-reviewed JSON and HTML report preview before saving; machine name and volume labels are excluded by default.
 - Rolling in-session CPU and memory history with five-second sampling.
+- Advisory detection of sustained high CPU or memory usage (not one-off spikes).
 - Local refresh with no telemetry or network dependency.
 
 ## Goals

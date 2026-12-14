@@ -35,3 +35,6 @@ The Core report writer produces JSON and standalone HTML from an immutable snaps
 
 ## Resource history
 The Core `SnapshotHistory` keeps a bounded queue of resource samples. The WinUI app samples on a five-second dispatcher timer and displays up to 60 CPU and memory samples. This first history implementation is session-only: no database, files, background service, or network transfer is used. Samples disappear when the app closes.
+
+## Trend diagnostics
+The Core `ResourceTrendAnalyzer` checks the latest bounded in-memory samples and reports sustained CPU or memory usage at or above 90% for three consecutive samples by default. A single spike does not trigger a finding. This is a threshold-based advisory, not a process-level attribution or root-cause analysis.

@@ -191,7 +191,11 @@ public sealed partial class MainWindow : Window
 
             GraphicsStatusText.Text = snapshot.GraphicsAdapterNote;
 
-            var findings = DiagnosticAnalyzer.Analyze(snapshot);
+            var findings = DiagnosticAnalyzer.Analyze(snapshot)
+                .Concat(ResourceTrendAnalyzer.Analyze(_history.Samples))
+                .OrderByDescending(finding => finding.Severity)
+                .ThenBy(finding => finding.Title, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
             _latestFindings = findings;
             ExportButton.IsEnabled = true;
             _diagnostics.Clear();
