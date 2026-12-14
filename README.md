@@ -63,6 +63,8 @@ Open `DeskScope.sln` in Visual Studio on Windows, restore NuGet packages, then b
 
 The app is currently in its foundation milestone. Packaging and signed distribution will be documented when the first usable preview is ready.
 
+See [Metrics and data sources](docs/METRICS.md) for collection methods, thresholds, and known limitations.
+
 ## Privacy and security
 
 - No analytics or telemetry by default.
