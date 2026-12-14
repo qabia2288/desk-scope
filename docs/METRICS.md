@@ -64,5 +64,6 @@ This document describes what DeskScope currently measures, where the values come
 - No telemetry or background upload is performed.
 - Resource histories are session-only.
 - JSON and HTML reports are generated only after an explicit user action and can be previewed before saving.
-- Machine name and volume labels are excluded from reports by default.
+- Machine name and volume labels are excluded from reports by default; automated tests verify their absence in JSON and HTML exports.
+- Hardware and diagnostic text is HTML-encoded before it is written into HTML reports.
 - Review exported reports before sharing them; local device information can still be sensitive.

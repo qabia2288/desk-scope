@@ -28,7 +28,7 @@
 - [x] User-reviewed HTML/JSON preview and export with identifier minimization
 - [x] Initial privacy and HTML-encoding tests
 - [ ] User-facing preview and selective field controls
-- [ ] Privacy redaction tests
+- [x] Privacy redaction tests for machine names, volume labels, and untrusted HTML content
 
 ## Milestone 3 — History
 - [x] In-memory rolling CPU and memory history (last 60 samples)

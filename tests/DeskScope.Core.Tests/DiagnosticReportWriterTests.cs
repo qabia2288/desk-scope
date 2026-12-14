@@ -22,6 +22,35 @@ public sealed class DiagnosticReportWriterTests
     }
 
     [Fact]
+    public void CreateHtml_ExcludesMachineNameAndVolumeLabel()
+    {
+        var snapshot = CreateSnapshot();
+        var html = DiagnosticReportWriter.CreateHtml(snapshot, []);
+
+        Assert.DoesNotContain("Private-Workstation", html);
+        Assert.DoesNotContain("Personal Files", html);
+        Assert.Contains("C:\\\\", html);
+    }
+
+    [Fact]
+    public void CreateHtml_EncodesUntrustedDiagnosticText()
+    {
+        var snapshot = CreateSnapshot();
+        var finding = new DiagnosticFinding(
+            "TEST",
+            "<img src=x onerror=alert(1)>",
+            "<script>alert(1)</script>",
+            DiagnosticSeverity.Warning);
+
+        var html = DiagnosticReportWriter.CreateHtml(snapshot, [finding]);
+
+        Assert.DoesNotContain("<img src=x onerror=alert(1)>", html);
+        Assert.DoesNotContain("<script>alert(1)</script>", html);
+        Assert.Contains("&lt;img", html);
+        Assert.Contains("&lt;script&gt;", html);
+    }
+
+    [Fact]
     public void CreateHtml_EncodesUntrustedHardwareText()
     {
         var snapshot = CreateSnapshot(processor: "<script>alert(1)</script>");
