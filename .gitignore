@@ -1,0 +1,12 @@
+[Bb]in/
+[Oo]bj/
+[Ll]ogs/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+artifacts/
+coverage/
+AppPackages/
+_bundle/
