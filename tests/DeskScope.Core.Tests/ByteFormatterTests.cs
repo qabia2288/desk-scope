@@ -1,4 +1,5 @@
 using DeskScope.Core.Formatting;
+using Xunit;
 
 namespace DeskScope.Core.Tests;
 
