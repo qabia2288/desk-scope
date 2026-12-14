@@ -55,7 +55,7 @@ public sealed class DiagnosticReportWriterTests
             12.5,
             16_000,
             8_000,
-            [new StorageVolume("C:\\", "Personal Files", 1000, 500)],
+            [new StorageVolume("C:\\", "Personal Files", 1000, 500, "Fixed", "NTFS")],
             [],
             "Test");
 }

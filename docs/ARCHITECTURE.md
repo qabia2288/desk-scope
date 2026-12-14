@@ -22,7 +22,10 @@ DeskScope separates platform-neutral domain logic from Windows-specific system a
 - Missing metrics are represented as unavailable rather than guessed.
 
 ## Initial measurement scope
-The first provider reports OS description, processor identifier when exposed by Windows, logical processor count, total physical memory, fixed-volume capacity, and system-wide CPU utilization. CPU utilization is sampled over a short interval with the Windows `GetSystemTimes` API. The calculation accounts for the fact that Windows kernel time includes idle time; deterministic edge cases are covered by Core unit tests.
+The first provider reports OS description, processor identifier when exposed by Windows, logical processor count, total physical memory, fixed-volume capacity, file system and drive type for ready fixed volumes, and system-wide CPU utilization. CPU utilization is sampled over a short interval with the Windows `GetSystemTimes` API. The calculation accounts for the fact that Windows kernel time includes idle time; deterministic edge cases are covered by Core unit tests.
+
+## Storage inventory
+The snapshot includes mounted fixed volumes collected with `DriveInfo`, including total/free capacity, file system, and drive type. A separate best-effort WMI reader queries `Win32_DiskDrive` for physical disk model, manufacturer, interface/media descriptors, and capacity. Physical devices are displayed separately from mounted volumes because the initial collector does not map partitions or drive letters to physical disks. The reader does not query serial numbers or report SMART/health status; WMI media descriptors are shown as reported and are not treated as proof of SSD/HDD type.
 
 ## Graphics metadata
 The Windows collector queries `Win32_VideoController` through the read-only `System.Management` API for adapter name, driver version, video processor descriptor, and reported device status. The query is best-effort: if WMI is unavailable or returns no adapters, the snapshot contains an empty adapter list and a user-facing availability note. GPU temperatures and utilization are not inferred from WMI metadata.

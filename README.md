@@ -10,7 +10,8 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 
 - Windows and device summary, including processor information and logical core count.
 - Physical memory totals and currently available memory.
-- Fixed storage volume capacity, free space, and usage percentage.
+- Fixed storage volume capacity, free space, usage percentage, file system, and drive type.
+- Physical disk model, manufacturer, interface/media descriptors, and capacity through a separate best-effort WMI inventory; no serial numbers or SMART-health claims.
 - System-wide CPU utilization sampled through the Windows API.
 - Hardware inventory from Windows WMI: processor model/core counts/clock descriptor, RAM module capacity and speed, motherboard model, BIOS version, and computer model (no serial numbers collected).
 - Graphics adapter names, driver versions, video processor descriptors, and device status when Windows WMI reports them.
@@ -33,12 +34,12 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 
 | Area | Next scope |
 |---|---|
-| Hardware | Validated sensor telemetry and expanded storage-device inventory |
+| Hardware | Validated sensor telemetry and deeper storage-device mapping |
 | Diagnostics | Advisory memory and storage space thresholds; no automatic cleanup or system changes |
 | Reports | User-initiated JSON and HTML export with basic privacy minimization |
 | History | Optional local snapshots |
 
-GPU temperature/utilization telemetry, SMART health, driver management, startup management, and automated repair are not part of the current milestone. Standard WMI metadata is not a reliable source for GPU sensor readings; sensor support needs a separate hardware-specific design and validation.
+GPU temperature/utilization telemetry, SMART health, physical-disk-to-volume mapping, driver management, startup management, and automated repair are not part of the current milestone. Standard WMI metadata is not a reliable source for GPU sensor readings; sensor support needs a separate hardware-specific design and validation.
 
 ## Technology
 

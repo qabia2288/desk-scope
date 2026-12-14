@@ -13,7 +13,13 @@ public sealed record SystemSnapshot(
     IReadOnlyList<GraphicsAdapter> GraphicsAdapters,
     string GraphicsAdapterNote);
 
-public sealed record StorageVolume(string Name, string Label, ulong TotalBytes, ulong AvailableBytes)
+public sealed record StorageVolume(
+    string Name,
+    string Label,
+    ulong TotalBytes,
+    ulong AvailableBytes,
+    string DriveType = "Unknown",
+    string FileSystem = "Not reported")
 {
     public double UsedPercent =>
         TotalBytes == 0 || AvailableBytes > TotalBytes

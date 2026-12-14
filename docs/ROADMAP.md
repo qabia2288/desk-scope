@@ -10,7 +10,8 @@
 ## Milestone 1 — System overview
 - [x] System and OS summary
 - [x] Physical memory details
-- [x] Fixed storage volume overview
+- [x] Fixed storage volume overview with file system and drive type
+- [x] Separate physical disk inventory from Windows WMI metadata (without serial numbers or SMART claims)
 - [x] Accurate system-wide CPU utilization
 - [x] GPU names, driver versions, processor descriptors, and graceful WMI fallback
 - [x] Hardware inventory for CPU, RAM modules, motherboard, BIOS, and computer model

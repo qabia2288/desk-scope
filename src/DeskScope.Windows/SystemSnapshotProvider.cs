@@ -18,7 +18,9 @@ public sealed class SystemSnapshotProvider : ISystemSnapshotProvider
                 drive.Name,
                 SafeGetLabel(drive),
                 (ulong)Math.Max(0, drive.TotalSize),
-                (ulong)Math.Max(0, drive.AvailableFreeSpace)))
+                (ulong)Math.Max(0, drive.AvailableFreeSpace),
+                drive.DriveType.ToString(),
+                SafeGetDriveFormat(drive)))
             .ToArray();
 
         return new SystemSnapshot(
@@ -71,6 +73,14 @@ public sealed class SystemSnapshotProvider : ISystemSnapshotProvider
         try { return string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Local volume" : drive.VolumeLabel; }
         catch (IOException) { return "Local volume"; }
         catch (UnauthorizedAccessException) { return "Local volume"; }
+    }
+
+    private static string SafeGetDriveFormat(DriveInfo drive)
+    {
+        try { return drive.DriveFormat; }
+        catch (IOException) { return "Not reported"; }
+        catch (UnauthorizedAccessException) { return "Not reported"; }
+        catch (NotSupportedException) { return "Not reported"; }
     }
 
     [StructLayout(LayoutKind.Sequential)]

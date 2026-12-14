@@ -23,7 +23,9 @@ public sealed partial class MainWindow : Window
     private readonly ObservableCollection<HistoryBarViewModel> _historyBars = [];
     private readonly ObservableCollection<ProcessViewModel> _processes = [];
     private readonly ObservableCollection<HardwareItemViewModel> _hardwareItems = [];
+    private readonly ObservableCollection<PhysicalDiskViewModel> _physicalDisks = [];
     private bool _hardwareLoaded;
+    private bool _storageInventoryLoaded;
     private readonly SnapshotHistory _history = new();
     private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _refreshTimer;
     private bool _isRefreshing;
@@ -39,6 +41,7 @@ public sealed partial class MainWindow : Window
         HistoryItems.ItemsSource = _historyBars;
         ProcessItems.ItemsSource = _processes;
         HardwareItems.ItemsSource = _hardwareItems;
+        PhysicalDiskItems.ItemsSource = _physicalDisks;
         ProcessSortSelector.Items.Add("Memory usage");
         ProcessSortSelector.Items.Add("CPU usage");
         ProcessSortSelector.SelectedIndex = 0;
@@ -80,6 +83,8 @@ public sealed partial class MainWindow : Window
 
     private async void HardwareRefreshButton_Click(object sender, RoutedEventArgs e) => await LoadHardwareInventoryAsync();
 
+    private async void StorageRefreshButton_Click(object sender, RoutedEventArgs e) => await LoadStorageInventoryAsync();
+
     private async Task LoadHardwareInventoryAsync()
     {
         HardwareRefreshButton.IsEnabled = false;
@@ -102,6 +107,47 @@ public sealed partial class MainWindow : Window
         {
             _hardwareLoaded = true;
             HardwareRefreshButton.IsEnabled = true;
+        }
+    }
+
+    private async Task LoadStorageInventoryAsync()
+    {
+        StorageRefreshButton.IsEnabled = false;
+        PhysicalDiskStatusText.Text = "Reading physical disk metadata from Windows…";
+        try
+        {
+            var devices = await Task.Run(PhysicalStorageDeviceReader.Read);
+            _physicalDisks.Clear();
+            foreach (var device in devices)
+            {
+                var capacity = device.CapacityBytes is ulong bytes
+                    ? ByteFormatter.Format(bytes)
+                    : "Capacity not reported";
+                var details = string.Join(" · ", new[]
+                {
+                    device.Manufacturer,
+                    device.InterfaceType,
+                    device.MediaType,
+                    capacity
+                }.Where(value => !string.IsNullOrWhiteSpace(value) && value != "Not reported"));
+                _physicalDisks.Add(new PhysicalDiskViewModel(
+                    $"Disk {device.Index}",
+                    device.Model,
+                    details.Length == 0 ? "Windows did not report additional details" : details));
+            }
+
+            PhysicalDiskStatusText.Text = devices.Count == 0
+                ? "Windows did not report physical disk metadata through WMI. Volume information above remains available."
+                : $"Windows reported {devices.Count} physical disk(s). Disk serial numbers and SMART health are not collected.";
+        }
+        catch (Exception)
+        {
+            PhysicalDiskStatusText.Text = "Physical disk metadata is unavailable. Volume information above remains available.";
+        }
+        finally
+        {
+            _storageInventoryLoaded = true;
+            StorageRefreshButton.IsEnabled = true;
         }
     }
 
@@ -218,6 +264,7 @@ public sealed partial class MainWindow : Window
         {
             var snapshot = await _provider.CaptureAsync();
             if (!_hardwareLoaded) await LoadHardwareInventoryAsync();
+            if (!_storageInventoryLoaded) await LoadStorageInventoryAsync();
             var sortByCpu = ProcessSortSelector.SelectedIndex == 1;
             var topProcesses = await Task.Run(() => _processMonitor.ReadTop(10, sortByCpu));
             _latestSnapshot = snapshot;
@@ -265,7 +312,8 @@ public sealed partial class MainWindow : Window
                     $"{volume.Name}  {volume.Label}",
                     $"{ByteFormatter.Format(volume.TotalBytes)} total",
                     $"{ByteFormatter.Format(volume.AvailableBytes)} free",
-                    volume.UsedPercent));
+                    volume.UsedPercent,
+                    $"{volume.DriveType} · {volume.FileSystem}"));
             }
 
             _graphics.Clear();
@@ -316,7 +364,9 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private sealed record VolumeViewModel(string Name, string CapacityText, string FreeText, double UsedPercent);
+    private sealed record VolumeViewModel(string Name, string CapacityText, string FreeText, double UsedPercent, string DetailsText);
+
+    private sealed record PhysicalDiskViewModel(string Name, string Model, string DetailsText);
 
     private sealed record GraphicsAdapterViewModel(
         string Name,

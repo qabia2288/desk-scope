@@ -27,7 +27,7 @@ public static class DiagnosticReportWriter
 
         var report = new
         {
-            schemaVersion = 1,
+            schemaVersion = 2,
             generatedAtUtc = snapshot.CapturedAt,
             privacy = new
             {
@@ -49,7 +49,9 @@ public static class DiagnosticReportWriter
                 volume = volume.Name,
                 totalBytes = volume.TotalBytes,
                 availableBytes = volume.AvailableBytes,
-                usedPercent = volume.UsedPercent
+                usedPercent = volume.UsedPercent,
+                driveType = volume.DriveType,
+                fileSystem = volume.FileSystem
             }),
             graphics = snapshot.GraphicsAdapters.Select(adapter => new
             {
@@ -86,7 +88,7 @@ public static class DiagnosticReportWriter
                 $"<li><strong>{E(finding.Severity.ToString())}: {E(finding.Title)}</strong><br>{E(finding.Description)}</li>")) + "</ul>";
 
         var volumes = string.Join("", snapshot.Volumes.Select(volume =>
-            $"<tr><td>{E(volume.Name)}</td><td>{E(Bytes(volume.TotalBytes))}</td><td>{E(Bytes(volume.AvailableBytes))}</td><td>{volume.UsedPercent:0.#}%</td></tr>"));
+            $"<tr><td>{E(volume.Name)}</td><td>{E(Bytes(volume.TotalBytes))}</td><td>{E(Bytes(volume.AvailableBytes))}</td><td>{volume.UsedPercent:0.#}%</td><td>{E(volume.FileSystem)}</td><td>{E(volume.DriveType)}</td></tr>"));
 
         var graphics = snapshot.GraphicsAdapters.Count == 0
             ? "<p>Windows did not report graphics adapter details.</p>"
@@ -109,7 +111,7 @@ public static class DiagnosticReportWriter
         </head>
         <body>
           <h1>DeskScope diagnostic report</h1>
-          <p class="muted">Generated {{E(snapshot.CapturedAt.ToUniversalTime().ToString("u"))}} · Schema version 1</p>
+          <p class="muted">Generated {{E(snapshot.CapturedAt.ToUniversalTime().ToString("u"))}} · Schema version 2</p>
           <p class="notice">This report was created locally after a user action. Machine name and volume labels are not included. Review the report before sharing it.</p>
           <h2>System</h2>
           <ul>
@@ -120,7 +122,7 @@ public static class DiagnosticReportWriter
             <li>Physical memory: {{E(Bytes(snapshot.TotalMemoryBytes))}} total; {{E(Bytes(snapshot.AvailableMemoryBytes))}} available</li>
           </ul>
           <h2>Storage</h2>
-          <table><thead><tr><th>Volume</th><th>Total</th><th>Available</th><th>Used</th></tr></thead><tbody>{{volumes}}</tbody></table>
+          <table><thead><tr><th>Volume</th><th>Total</th><th>Available</th><th>Used</th><th>File system</th><th>Drive type</th></tr></thead><tbody>{{volumes}}</tbody></table>
           <h2>Graphics adapters</h2>
           {{graphics}}
           <h2>Diagnostics</h2>

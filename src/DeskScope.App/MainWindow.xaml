@@ -121,6 +121,54 @@
                         </StackPanel>
                     </Border>
                 </Grid>
+                <StackPanel x:Name="HardwareSection" Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="Hardware inventory" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock Text="Processor, memory modules, motherboard, firmware and device model." FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                        </StackPanel>
+                        <Button x:Name="HardwareRefreshButton" Grid.Column="1" Click="HardwareRefreshButton_Click" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE72C;"/><TextBlock Text="Rescan"/></StackPanel>
+                        </Button>
+                    </Grid>
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="14" Padding="16">
+                        <StackPanel Spacing="4">
+                            <ItemsControl x:Name="HardwareItems">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="0,9">
+                                            <Grid ColumnDefinitions="150,*,Auto" ColumnSpacing="12">
+                                                <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Value}" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Name="HardwareStatusText" Text="Hardware inventory has not been loaded." TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+                
+                    <StackPanel Spacing="12">
+                    <TextBlock Text="Graphics adapters" FontSize="20" FontWeight="SemiBold"/>
+                    <ItemsControl x:Name="GraphicsItems">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="12" Padding="16" Margin="0,0,0,9">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15"/>
+                                        <TextBlock Text="{Binding DriverText}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                        <TextBlock Text="{Binding VideoProcessorText}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="GraphicsStatusText" Text="GPU information has not been read yet." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                </StackPanel>
+                </StackPanel>
                 <StackPanel x:Name="MonitoringSection" Spacing="12">
                     <TextBlock Text="Live monitoring" FontSize="24" FontWeight="SemiBold"/>
                     <TextBlock Text="Session resource trends and the busiest processes on this PC." FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
@@ -160,30 +208,6 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                </StackPanel>
-                <StackPanel x:Name="StorageSection" Spacing="12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="Storage volumes" FontSize="20" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="UpdatedText" Grid.Column="1" Text="Not yet updated" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
-                    </Grid>
-                    <ItemsControl x:Name="StorageItems">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="12" Padding="16" Margin="0,0,0,9">
-                                    <StackPanel Spacing="8">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding CapacityText}" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                                        </Grid>
-                                        <ProgressBar Value="{Binding UsedPercent}" Maximum="100" Height="5"/>
-                                        <TextBlock Text="{Binding FreeText}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <TextBlock x:Name="StatusText" Text="System data is read locally. No information is uploaded." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                </StackPanel>
                 <StackPanel x:Name="ProcessSection" Spacing="12">
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                         <TextBlock Text="Top processes" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -216,53 +240,58 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                                <StackPanel x:Name="HardwareSection" Spacing="12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Spacing="3">
-                            <TextBlock Text="Hardware inventory" FontSize="20" FontWeight="SemiBold"/>
-                            <TextBlock Text="Processor, memory modules, motherboard, firmware and device model." FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                        </StackPanel>
-                        <Button x:Name="HardwareRefreshButton" Grid.Column="1" Click="HardwareRefreshButton_Click" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE72C;"/><TextBlock Text="Rescan"/></StackPanel>
+                </StackPanel>
+                <StackPanel x:Name="StorageSection" Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                        <TextBlock Text="Storage volumes" FontSize="20" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="UpdatedText" Grid.Column="1" Text="Not yet updated" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
+                        <Button x:Name="StorageRefreshButton" Grid.Column="2" Click="StorageRefreshButton_Click" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <FontIcon Glyph="&#xE72C;"/>
+                                <TextBlock Text="Rescan disks"/>
+                            </StackPanel>
                         </Button>
                     </Grid>
-                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="14" Padding="16">
-                        <StackPanel Spacing="4">
-                            <ItemsControl x:Name="HardwareItems">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="0,9">
-                                            <Grid ColumnDefinitions="150,*,Auto" ColumnSpacing="12">
-                                                <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                                                <TextBlock Grid.Column="2" Text="{Binding Value}" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center"/>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBlock x:Name="HardwareStatusText" Text="Hardware inventory has not been loaded." TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="0,10,0,0"/>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-<StackPanel Spacing="12">
-                    <TextBlock Text="Graphics adapters" FontSize="20" FontWeight="SemiBold"/>
-                    <ItemsControl x:Name="GraphicsItems">
+                    <ItemsControl x:Name="StorageItems">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="12" Padding="16" Margin="0,0,0,9">
-                                    <StackPanel Spacing="6">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15"/>
-                                        <TextBlock Text="{Binding DriverText}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                                        <TextBlock Text="{Binding VideoProcessorText}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
-                                        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                    <StackPanel Spacing="8">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding CapacityText}" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                        </Grid>
+                                        <ProgressBar Value="{Binding UsedPercent}" Maximum="100" Height="5"/>
+                                        <TextBlock Text="{Binding FreeText}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                        <TextBlock Text="{Binding DetailsText}" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock x:Name="GraphicsStatusText" Text="GPU information has not been read yet." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                    <TextBlock Text="Physical disks" FontSize="20" FontWeight="SemiBold" Margin="0,14,0,0"/>
+                    <TextBlock Text="Device-level metadata reported by Windows. Physical disks are not automatically mapped to drive letters." TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                    <ItemsControl x:Name="PhysicalDiskItems">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="12" Padding="16" Margin="0,0,0,9">
+                                    <StackPanel Spacing="5">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Model}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding DetailsText}" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="PhysicalDiskStatusText" Text="Physical disk inventory has not been loaded." TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                    <TextBlock x:Name="StatusText" Text="System data is read locally. No information is uploaded." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                 </StackPanel>
+                
+                                
+
                 <StackPanel x:Name="DiagnosticsSection" Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="Diagnostics" FontSize="20" FontWeight="SemiBold"/>
