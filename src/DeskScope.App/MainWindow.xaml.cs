@@ -19,6 +19,7 @@ public sealed partial class MainWindow : Window
     private readonly ObservableCollection<GraphicsAdapterViewModel> _graphics = [];
     private readonly ObservableCollection<DiagnosticViewModel> _diagnostics = [];
     private readonly ObservableCollection<HistoryBarViewModel> _historyBars = [];
+    private readonly ObservableCollection<ProcessViewModel> _processes = [];
     private readonly SnapshotHistory _history = new();
     private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _refreshTimer;
     private bool _isRefreshing;
@@ -32,6 +33,7 @@ public sealed partial class MainWindow : Window
         GraphicsItems.ItemsSource = _graphics;
         DiagnosticsItems.ItemsSource = _diagnostics;
         HistoryItems.ItemsSource = _historyBars;
+        ProcessItems.ItemsSource = _processes;
         _ = RefreshAsync();
         _refreshTimer = DispatcherQueue.CreateTimer();
         _refreshTimer.Interval = TimeSpan.FromSeconds(5);
@@ -145,6 +147,7 @@ public sealed partial class MainWindow : Window
         try
         {
             var snapshot = await _provider.CaptureAsync();
+            var topProcesses = await Task.Run(() => ProcessMonitor.ReadTopByMemory(10));
             _latestSnapshot = snapshot;
             var sample = _history.Add(snapshot);
             _historyBars.Add(new HistoryBarViewModel(
@@ -158,6 +161,17 @@ public sealed partial class MainWindow : Window
                 _historyBars.RemoveAt(0);
             }
             HistorySummaryText.Text = $"Last {_historyBars.Count} samples · refreshed every 5 seconds";
+            _processes.Clear();
+            foreach (var process in topProcesses)
+            {
+                _processes.Add(new ProcessViewModel(
+                    process.Name,
+                    process.ProcessId.ToString(),
+                    ByteFormatter.Format((ulong)process.WorkingSetBytes)));
+            }
+            ProcessSummaryText.Text = topProcesses.Count == 0
+                ? "No process details available"
+                : $"Top {topProcesses.Count} by working-set memory";
             DeviceNameText.Text = snapshot.MachineName;
             OsText.Text = snapshot.OperatingSystem;
             ProcessorText.Text = $"Processor: {snapshot.ProcessorName}";
@@ -236,6 +250,8 @@ public sealed partial class MainWindow : Window
         string StatusText);
 
     private sealed record DiagnosticViewModel(string Title, string Description, string Severity);
+
+    private sealed record ProcessViewModel(string Name, string ProcessId, string MemoryText);
 
     private sealed record HistoryBarViewModel(
         string Time,

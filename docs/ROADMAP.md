@@ -13,6 +13,7 @@
 - [x] Fixed storage volume overview
 - [x] Accurate system-wide CPU utilization
 - [x] GPU names, driver versions, processor descriptors, and graceful WMI fallback
+- [x] Read-only top process list sorted by working-set memory
 - [ ] GPU temperatures and utilization through a validated sensor integration
 
 ## Milestone 2 — Diagnostics

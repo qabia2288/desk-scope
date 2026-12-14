@@ -38,3 +38,6 @@ The Core `SnapshotHistory` keeps a bounded queue of resource samples. The WinUI 
 
 ## Trend diagnostics
 The Core `ResourceTrendAnalyzer` checks the latest bounded in-memory samples and reports sustained CPU or memory usage at or above 90% for three consecutive samples by default. A single spike does not trigger a finding. This is a threshold-based advisory, not a process-level attribution or root-cause analysis.
+
+## Process overview
+The Windows collector provides a best-effort list of the ten processes with the largest working sets. It reads process ID, process name, and working-set bytes only; access-denied or exited processes are skipped. The UI refreshes this list with the system dashboard. Process information is not included in diagnostic report exports, and DeskScope does not expose process termination or modification controls.
