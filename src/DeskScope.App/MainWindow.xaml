@@ -21,25 +21,25 @@
                 </StackPanel>
                 <TextBlock Grid.Row="1" Text="WORKSPACE" Margin="4,42,0,12" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                 <StackPanel Grid.Row="2" Spacing="7">
-                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="#263451" Foreground="White">
+                    <Button x:Name="OverviewNavButton" Click="OverviewNavButton_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="#263451" Foreground="White">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <FontIcon Glyph="&#xE80F;"/>
                             <TextBlock Text="Overview" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent">
+                    <Button x:Name="HardwareNavButton" Click="HardwareNavButton_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <FontIcon Glyph="&#xE950;"/>
                             <TextBlock Text="Hardware" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent">
+                    <Button x:Name="StorageNavButton" Click="StorageNavButton_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <FontIcon Glyph="&#xE9D9;"/>
                             <TextBlock Text="Storage" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent">
+                    <Button x:Name="DiagnosticsNavButton" Click="DiagnosticsNavButton_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <FontIcon Glyph="&#xE9CE;"/>
                             <TextBlock Text="Diagnostics" VerticalAlignment="Center"/>
@@ -52,9 +52,9 @@
                 </StackPanel>
             </Grid>
         </Border>
-        <ScrollViewer Grid.Column="1">
-            <StackPanel Padding="34,30" Spacing="22" MaxWidth="1200" HorizontalAlignment="Stretch">
-                <Grid ColumnDefinitions="*,Auto">
+        <ScrollViewer x:Name="MainScrollViewer" Grid.Column="1">
+            <StackPanel x:Name="ContentPanel" Padding="34,30" Spacing="22" MaxWidth="1200" HorizontalAlignment="Stretch">
+                <Grid x:Name="OverviewSection" ColumnDefinitions="*,Auto">
                     <StackPanel Spacing="4">
                         <TextBlock Text="System overview" FontSize="30" FontWeight="SemiBold"/>
                         <TextBlock Text="A clear picture of what's inside your PC." Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
@@ -151,7 +151,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                <StackPanel Spacing="12">
+                <StackPanel x:Name="StorageSection" Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="Storage volumes" FontSize="20" FontWeight="SemiBold"/>
                         <TextBlock x:Name="UpdatedText" Grid.Column="1" Text="Not yet updated" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
@@ -174,7 +174,7 @@
                     </ItemsControl>
                     <TextBlock x:Name="StatusText" Text="System data is read locally. No information is uploaded." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                 </StackPanel>
-                <StackPanel Spacing="12">
+                <StackPanel x:Name="ProcessSection" Spacing="12">
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                         <TextBlock Text="Top processes" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <TextBlock x:Name="ProcessSummaryText" Grid.Column="1" Text="Reading process list…" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
@@ -206,7 +206,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                                <StackPanel Spacing="12">
+                                <StackPanel x:Name="HardwareSection" Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Spacing="3">
                             <TextBlock Text="Hardware inventory" FontSize="20" FontWeight="SemiBold"/>
@@ -253,7 +253,7 @@
                     </ItemsControl>
                     <TextBlock x:Name="GraphicsStatusText" Text="GPU information has not been read yet." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                 </StackPanel>
-                <StackPanel Spacing="12">
+                <StackPanel x:Name="DiagnosticsSection" Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="Diagnostics" FontSize="20" FontWeight="SemiBold"/>
                         <TextBlock x:Name="DiagnosticsSummaryText" Grid.Column="1" Text="Not checked" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>

@@ -41,3 +41,9 @@ The Core `ResourceTrendAnalyzer` checks the latest bounded in-memory samples and
 
 ## Process overview
 The Windows collector provides a best-effort list of the ten processes with the largest working sets. It reads process ID, process name, and working-set bytes only; access-denied or exited processes are skipped. The UI refreshes this list with the system dashboard. Process information is not included in diagnostic report exports, and DeskScope does not expose process termination or modification controls.
+
+## Hardware inventory
+The WinUI hardware inventory section runs a best-effort WMI scan off the UI thread. It reports computer model, processor descriptors and core counts, memory module capacity/speed/manufacturer/part number, baseboard manufacturer/product, and BIOS manufacturer/version/release date. Device serial numbers and unique hardware identifiers are not queried. Each WMI category is isolated so an unavailable provider does not block the rest of the inventory. These values are descriptive firmware/OS reports, not independently validated physical measurements.
+
+## Navigation
+The sidebar provides in-window navigation to Overview, Hardware, Storage, and Diagnostics sections. Navigation scrolls the shared dashboard surface to the selected section and updates the active navigation state; the app remains a single-window local dashboard rather than creating duplicate page instances.

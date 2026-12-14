@@ -9,6 +9,7 @@ using Windows.Storage.Pickers;
 using DeskScope.Windows;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 
 namespace DeskScope.App;
 
@@ -47,6 +48,30 @@ public sealed partial class MainWindow : Window
         _refreshTimer.Interval = TimeSpan.FromSeconds(5);
         _refreshTimer.Tick += async (_, _) => await RefreshAsync();
         _refreshTimer.Start();
+    }
+
+    private void OverviewNavButton_Click(object sender, RoutedEventArgs e) => NavigateTo(OverviewSection, OverviewNavButton);
+
+    private void HardwareNavButton_Click(object sender, RoutedEventArgs e) => NavigateTo(HardwareSection, HardwareNavButton);
+
+    private void StorageNavButton_Click(object sender, RoutedEventArgs e) => NavigateTo(StorageSection, StorageNavButton);
+
+    private void DiagnosticsNavButton_Click(object sender, RoutedEventArgs e) => NavigateTo(DiagnosticsSection, DiagnosticsNavButton);
+
+    private void NavigateTo(FrameworkElement target, Button activeButton)
+    {
+        var transform = target.TransformToVisual(ContentPanel);
+        var position = transform.TransformPoint(new Windows.Foundation.Point(0, 0));
+        MainScrollViewer.ChangeView(null, Math.Max(0, position.Y - 18), null);
+
+        foreach (var button in new[] { OverviewNavButton, HardwareNavButton, StorageNavButton, DiagnosticsNavButton })
+        {
+            button.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            button.ClearValue(Control.ForegroundProperty);
+        }
+
+        activeButton.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 38, 52, 81));
+        activeButton.Foreground = new SolidColorBrush(Microsoft.UI.Colors.White);
     }
 
     private async void RefreshButton_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
