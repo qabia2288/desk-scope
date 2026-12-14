@@ -15,6 +15,7 @@ namespace DeskScope.App;
 public sealed partial class MainWindow : Window
 {
     private readonly SystemSnapshotProvider _provider = new();
+    private readonly ProcessMonitor _processMonitor = new();
     private readonly ObservableCollection<VolumeViewModel> _volumes = [];
     private readonly ObservableCollection<GraphicsAdapterViewModel> _graphics = [];
     private readonly ObservableCollection<DiagnosticViewModel> _diagnostics = [];
@@ -147,7 +148,7 @@ public sealed partial class MainWindow : Window
         try
         {
             var snapshot = await _provider.CaptureAsync();
-            var topProcesses = await Task.Run(() => ProcessMonitor.ReadTopByMemory(10));
+            var topProcesses = await Task.Run(() => _processMonitor.ReadTopByMemory(10));
             _latestSnapshot = snapshot;
             var sample = _history.Add(snapshot);
             _historyBars.Add(new HistoryBarViewModel(
@@ -167,7 +168,8 @@ public sealed partial class MainWindow : Window
                 _processes.Add(new ProcessViewModel(
                     process.Name,
                     process.ProcessId.ToString(),
-                    ByteFormatter.Format((ulong)process.WorkingSetBytes)));
+                    ByteFormatter.Format((ulong)process.WorkingSetBytes),
+                    process.CpuUsagePercent is double cpu ? $"{cpu:0.0}%" : "—"));
             }
             ProcessSummaryText.Text = topProcesses.Count == 0
                 ? "No process details available"
@@ -251,7 +253,7 @@ public sealed partial class MainWindow : Window
 
     private sealed record DiagnosticViewModel(string Title, string Description, string Severity);
 
-    private sealed record ProcessViewModel(string Name, string ProcessId, string MemoryText);
+    private sealed record ProcessViewModel(string Name, string ProcessId, string MemoryText, string CpuText);
 
     private sealed record HistoryBarViewModel(
         string Time,
