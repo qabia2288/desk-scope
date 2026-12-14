@@ -49,7 +49,7 @@ GPU temperature/utilization telemetry, SMART health, driver management, startup 
 - Windows Management Instrumentation (WMI) through System.Management for basic GPU metadata
 - MVVM-oriented separation between UI and system services
 - xUnit for tests
-- GitHub Actions for continuous integration
+- GitHub Actions for continuous integration and preview packaging
 
 ## Requirements
 
@@ -61,7 +61,16 @@ GPU temperature/utilization telemetry, SMART health, driver management, startup 
 
 Open `DeskScope.sln` in Visual Studio on Windows, restore NuGet packages, then build the `DeskScope.App` project for x64.
 
-The app is currently in its foundation milestone. Packaging and signed distribution will be documented when the first usable preview is ready.
+## Experimental preview package
+
+A manually triggered GitHub Actions workflow can create an unsigned, self-contained Windows x64 ZIP artifact:
+
+1. Open the repository's **Actions** tab.
+2. Select **Preview package** and choose **Run workflow**.
+3. When the run completes, open it and download the `DeskScope-Preview-win-x64-...` artifact.
+4. Extract the ZIP and launch `DeskScope.App.exe`.
+
+The workflow verifies that the executable exists and publishes a SHA-256 checksum alongside the ZIP. The artifact is an early-development preview, not a signed installer: it has no code-signing certificate, MSI/MSIX installer, or automatic updater. The build completing successfully does not replace a runtime smoke test on a separate Windows PC. Review the project status and known limitations before using it.
 
 See [Metrics and data sources](docs/METRICS.md) for collection methods, thresholds, and known limitations.
 

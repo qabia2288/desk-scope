@@ -1,0 +1,55 @@
+name: Preview package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-preview:
+    name: Publish Windows x64 preview artifact
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish self-contained WinUI app
+        shell: pwsh
+        run: |
+          $publishDir = Join-Path $env:RUNNER_TEMP "deskscope-publish"
+          dotnet publish src/DeskScope.App/DeskScope.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:Platform=x64 --output $publishDir
+          if ($LASTEXITCODE -ne 0) {
+            throw "dotnet publish failed with exit code $LASTEXITCODE"
+          }
+
+          $appExe = Join-Path $publishDir "DeskScope.App.exe"
+          if (-not (Test-Path $appExe)) {
+            throw "Expected application executable was not found: $appExe"
+          }
+
+          $packagePath = Join-Path $env:RUNNER_TEMP "DeskScope-Preview-win-x64.zip"
+          Compress-Archive -Path (Join-Path $publishDir "*") -DestinationPath $packagePath -CompressionLevel Optimal
+
+          $hash = (Get-FileHash -Path $packagePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  DeskScope-Preview-win-x64.zip" | Set-Content -Path (Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt") -Encoding ascii
+
+          "### Preview package" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "- Executable verified: `DeskScope.App.exe`" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "- SHA-256: `$hash`" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Upload preview ZIP and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeskScope-Preview-win-x64-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/DeskScope-Preview-win-x64.zip
+            ${{ runner.temp }}/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
