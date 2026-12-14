@@ -21,6 +21,7 @@ public sealed partial class MainWindow : Window
     private readonly ObservableCollection<VolumeViewModel> _volumes = [];
     private readonly ObservableCollection<GraphicsAdapterViewModel> _graphics = [];
     private readonly ObservableCollection<DiagnosticViewModel> _diagnostics = [];
+    private readonly ObservableCollection<WindowsEventViewModel> _windowsEvents = [];
     private readonly ObservableCollection<HistoryBarViewModel> _historyBars = [];
     private readonly ObservableCollection<NetworkHistoryBarViewModel> _networkHistoryBars = [];
     private readonly NetworkRateHistory _networkHistory = new();
@@ -49,6 +50,7 @@ public sealed partial class MainWindow : Window
         StorageItems.ItemsSource = _volumes;
         GraphicsItems.ItemsSource = _graphics;
         DiagnosticsItems.ItemsSource = _diagnostics;
+        WindowsEventItems.ItemsSource = _windowsEvents;
         HistoryItems.ItemsSource = _historyBars;
         NetworkHistoryItems.ItemsSource = _networkHistoryBars;
         ProcessItems.ItemsSource = _processes;
@@ -193,6 +195,42 @@ public sealed partial class MainWindow : Window
         if (!_isRefreshing && ProcessSortSelector.SelectedIndex >= 0)
         {
             await RefreshAsync();
+        }
+    }
+
+    private async void WindowsEventsRefreshButton_Click(object sender, RoutedEventArgs e)
+    {
+        WindowsEventsRefreshButton.IsEnabled = false;
+        WindowsEventsStatusText.Text = "Reading recent Warning, Error and Critical event metadata…";
+        try
+        {
+            var result = await Task.Run(() => WindowsEventSummaryReader.ReadRecent());
+            _windowsEvents.Clear();
+            foreach (var item in result.Events)
+            {
+                _windowsEvents.Add(new WindowsEventViewModel(
+                    item.TimeCreated?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "Time unavailable",
+                    item.Level,
+                    item.ProviderName,
+                    item.LogName,
+                    $"ID {item.EventId}"));
+            }
+
+            var eventText = result.Events.Count == 0
+                ? "No matching recent events were returned."
+                : $"Loaded {result.Events.Count} recent event summary(s).";
+            var unavailableText = result.UnavailableLogs.Count == 0
+                ? string.Empty
+                : $" Unavailable logs: {string.Join(", ", result.UnavailableLogs)}.";
+            WindowsEventsStatusText.Text = eventText + unavailableText + " Event message contents were not read.";
+        }
+        catch (Exception)
+        {
+            WindowsEventsStatusText.Text = "Windows event summaries are unavailable. Other diagnostics remain available.";
+        }
+        finally
+        {
+            WindowsEventsRefreshButton.IsEnabled = true;
         }
     }
 
@@ -437,6 +475,13 @@ public sealed partial class MainWindow : Window
         string StatusText);
 
     private sealed record DiagnosticViewModel(string Title, string Description, string Severity);
+
+    private sealed record WindowsEventViewModel(
+        string TimeText,
+        string LevelText,
+        string ProviderName,
+        string LogName,
+        string EventIdText);
 
     private sealed record ProcessViewModel(string Name, string ProcessId, string MemoryText, string CpuText);
 

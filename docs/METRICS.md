@@ -50,6 +50,14 @@ This document describes what DeskScope currently measures, where the values come
 - Serial numbers, MAC addresses, and IP addresses are not collected by the hardware inventory.
 - WMI metadata is not used to claim GPU temperature/utilization or SMART disk health.
 
+## Windows event summaries
+
+- Event summaries are queried only after the user presses **Read events**.
+- DeskScope reads recent Warning, Error, and Critical metadata from the Windows System and Application event logs.
+- The displayed fields are timestamp, severity, provider, log name, and event ID.
+- Event message text and event payload data are intentionally not read or exported.
+- Event-log access can be restricted by Windows policy or permissions; unavailable logs are reported without blocking other diagnostics.
+
 ## Advisory diagnostics
 
 - Available physical memory: Warning at 10% or less; Critical at 5% or less.
@@ -66,4 +74,5 @@ This document describes what DeskScope currently measures, where the values come
 - JSON and HTML reports are generated only after an explicit user action and can be previewed before saving.
 - Machine name and volume labels are excluded from reports by default; automated tests verify their absence in JSON and HTML exports.
 - Hardware and diagnostic text is HTML-encoded before it is written into HTML reports.
+- Windows event summaries are not included in diagnostic report exports.
 - Review exported reports before sharing them; local device information can still be sensitive.

@@ -355,6 +355,38 @@
                         <TextBlock Text="Diagnostics" FontSize="20" FontWeight="SemiBold"/>
                         <TextBlock x:Name="DiagnosticsSummaryText" Grid.Column="1" Text="Not checked" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
                     </Grid>
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Recent Windows events" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <Button x:Name="WindowsEventsRefreshButton" Grid.Column="1" Click="WindowsEventsRefreshButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <FontIcon Glyph="&#xE72C;"/>
+                                        <TextBlock Text="Read events"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <TextBlock x:Name="WindowsEventsStatusText" Text="Event summaries have not been loaded." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                            <ItemsControl x:Name="WindowsEventItems">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                                            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+                                                <TextBlock Text="{Binding TimeText}" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding LevelText}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <StackPanel Grid.Column="2" Spacing="2">
+                                                    <TextBlock Text="{Binding ProviderName}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding LogName}" FontSize="10" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="3" Text="{Binding EventIdText}" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="Read on demand from the System and Application logs. Only time, severity, provider, log and event ID are shown; event messages and payloads are not read." TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                        </StackPanel>
+                    </Border>
                     <ItemsControl x:Name="DiagnosticsItems">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

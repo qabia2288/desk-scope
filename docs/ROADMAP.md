@@ -24,7 +24,7 @@
 ## Milestone 2 — Diagnostics
 - [x] Explain basic memory and storage warnings with severity levels
 - [x] Detect sustained high CPU and memory usage from recent samples
-- [ ] Read-only Windows event summaries
+- [x] On-demand read-only Windows event summaries (metadata only; no event messages or payloads)
 - [x] User-reviewed HTML/JSON preview and export with identifier minimization
 - [x] Initial privacy and HTML-encoding tests
 - [ ] User-facing preview and selective field controls
