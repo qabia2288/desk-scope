@@ -231,6 +231,37 @@
                             </StackPanel>
                         </Grid>
                         <TextBlock x:Name="NetworkAdapterSummaryText" Text="Waiting for network counters…" FontSize="11" TextWrapping="Wrap" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Recent throughput" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBlock x:Name="NetworkHistorySummaryText" Grid.Column="1" Text="Waiting for second sample…" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <ItemsControl x:Name="NetworkHistoryItems">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="3"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Width="16" Height="76" ToolTipService.ToolTip="{Binding Tooltip}">
+                                            <Border Width="5" Height="{Binding DownloadBarHeight}" Background="#58C6A8" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Bottom"/>
+                                            <Border Width="5" Height="{Binding UploadBarHeight}" Background="#7C9CFF" CornerRadius="2" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Border Width="7" Height="7" CornerRadius="2" Background="#58C6A8"/>
+                                <TextBlock Text="Download" FontSize="10" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Border Width="7" Height="7" CornerRadius="2" Background="#7C9CFF"/>
+                                <TextBlock Text="Upload" FontSize="10" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
                         <TextBlock Text="Rates are calculated from Windows interface byte counters between refreshes. Loopback and tunnel adapters are excluded; counters are not sent anywhere." FontSize="11" TextWrapping="Wrap" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                     </StackPanel>
                 </Border>

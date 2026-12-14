@@ -21,6 +21,8 @@ public sealed partial class MainWindow : Window
     private readonly ObservableCollection<GraphicsAdapterViewModel> _graphics = [];
     private readonly ObservableCollection<DiagnosticViewModel> _diagnostics = [];
     private readonly ObservableCollection<HistoryBarViewModel> _historyBars = [];
+    private readonly ObservableCollection<NetworkHistoryBarViewModel> _networkHistoryBars = [];
+    private readonly NetworkRateHistory _networkHistory = new();
     private readonly ObservableCollection<ProcessViewModel> _processes = [];
     private readonly ObservableCollection<HardwareItemViewModel> _hardwareItems = [];
     private readonly ObservableCollection<PhysicalDiskViewModel> _physicalDisks = [];
@@ -41,6 +43,7 @@ public sealed partial class MainWindow : Window
         GraphicsItems.ItemsSource = _graphics;
         DiagnosticsItems.ItemsSource = _diagnostics;
         HistoryItems.ItemsSource = _historyBars;
+        NetworkHistoryItems.ItemsSource = _networkHistoryBars;
         ProcessItems.ItemsSource = _processes;
         HardwareItems.ItemsSource = _hardwareItems;
         PhysicalDiskItems.ItemsSource = _physicalDisks;
@@ -271,16 +274,18 @@ public sealed partial class MainWindow : Window
             var topProcesses = await Task.Run(() => _processMonitor.ReadTop(10, sortByCpu));
             var networkSample = await Task.Run(NetworkTrafficReader.Read);
             var networkCapturedAt = DateTimeOffset.UtcNow;
+            NetworkRate? networkRate = null;
             if (_previousNetworkSample is not null && _previousNetworkCapturedAt is DateTimeOffset previousAt)
             {
-                var rates = NetworkRateCalculator.Calculate(
+                networkRate = NetworkRateCalculator.Calculate(
                     _previousNetworkSample.BytesReceived,
                     _previousNetworkSample.BytesSent,
                     networkSample.BytesReceived,
                     networkSample.BytesSent,
                     networkCapturedAt - previousAt);
-                NetworkDownloadValueText.Text = FormatNetworkRate(rates.BytesReceivedPerSecond);
-                NetworkUploadValueText.Text = FormatNetworkRate(rates.BytesSentPerSecond);
+                NetworkDownloadValueText.Text = FormatNetworkRate(networkRate.BytesReceivedPerSecond);
+                NetworkUploadValueText.Text = FormatNetworkRate(networkRate.BytesSentPerSecond);
+                UpdateNetworkHistory(networkRate, networkCapturedAt);
             }
             else
             {
@@ -405,10 +410,42 @@ public sealed partial class MainWindow : Window
 
     private sealed record HardwareItemViewModel(string Category, string Name, string Value);
 
+    private void UpdateNetworkHistory(NetworkRate rate, DateTimeOffset capturedAt)
+    {
+        _networkHistory.Add(capturedAt, rate);
+        var samples = _networkHistory.Samples;
+        var peakRate = samples
+            .SelectMany(sample => new[] { sample.BytesReceivedPerSecond, sample.BytesSentPerSecond })
+            .DefaultIfEmpty(0)
+            .Max();
+
+        _networkHistoryBars.Clear();
+        foreach (var sample in samples)
+        {
+            var downloadHeight = peakRate > 0
+                ? Math.Max(2, sample.BytesReceivedPerSecond / peakRate * 68)
+                : 2;
+            var uploadHeight = peakRate > 0
+                ? Math.Max(2, sample.BytesSentPerSecond / peakRate * 68)
+                : 2;
+            _networkHistoryBars.Add(new NetworkHistoryBarViewModel(
+                downloadHeight,
+                uploadHeight,
+                $"{sample.CapturedAt.ToLocalTime():HH:mm:ss} · ↓ {FormatNetworkRate(sample.BytesReceivedPerSecond)} · ↑ {FormatNetworkRate(sample.BytesSentPerSecond)}"));
+        }
+
+        NetworkHistorySummaryText.Text = $"{samples.Count} samples · peak {FormatNetworkRate(peakRate)}";
+    }
+
     private static string FormatNetworkRate(double bytesPerSecond) =>
         double.IsFinite(bytesPerSecond) && bytesPerSecond >= 0
             ? $"{ByteFormatter.Format((ulong)Math.Min(bytesPerSecond, ulong.MaxValue))}/s"
             : "Unavailable";
+
+    private sealed record NetworkHistoryBarViewModel(
+        double DownloadBarHeight,
+        double UploadBarHeight,
+        string Tooltip);
 
     private sealed record HistoryBarViewModel(
         string Time,

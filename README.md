@@ -17,7 +17,7 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 - Graphics adapter names, driver versions, video processor descriptors, and device status when Windows WMI reports them.
 - Advisory low-memory and low-storage-space checks with warning and critical levels.
 - User-reviewed JSON and HTML report preview before saving; machine name and volume labels are excluded by default.
-- Dedicated Monitoring section with rolling in-session CPU and memory history, five-second sampling, and aggregate Ethernet/Wi-Fi download/upload rates.
+- Dedicated Monitoring section with rolling in-session CPU, memory, and network-throughput history, five-second sampling, and aggregate Ethernet/Wi-Fi download/upload rates.
 - Advisory detection of sustained high CPU or memory usage (not one-off spikes).
 - Read-only top-process overview with best-effort CPU usage between refreshes and sorting by CPU or memory; no process termination or modification.
 - Local refresh with no telemetry or network dependency.
@@ -37,7 +37,7 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 | Hardware | Validated sensor telemetry and deeper storage-device mapping |
 | Diagnostics | Advisory memory and storage space thresholds; no automatic cleanup or system changes |
 | Reports | User-initiated JSON and HTML export with basic privacy minimization |
-| History | Optional local snapshots |
+| History | Bounded in-session CPU, memory, and network throughput samples; no persistence |
 
 GPU temperature/utilization telemetry, SMART health, physical-disk-to-volume mapping, driver management, startup management, and automated repair are not part of the current milestone. Standard WMI metadata is not a reliable source for GPU sensor readings; sensor support needs a separate hardware-specific design and validation.
 
