@@ -54,6 +54,8 @@ public sealed partial class MainWindow : Window
 
     private void HardwareNavButton_Click(object sender, RoutedEventArgs e) => NavigateTo(HardwareSection, HardwareNavButton);
 
+    private void MonitoringNavButton_Click(object sender, RoutedEventArgs e) => NavigateTo(MonitoringSection, MonitoringNavButton);
+
     private void StorageNavButton_Click(object sender, RoutedEventArgs e) => NavigateTo(StorageSection, StorageNavButton);
 
     private void DiagnosticsNavButton_Click(object sender, RoutedEventArgs e) => NavigateTo(DiagnosticsSection, DiagnosticsNavButton);
@@ -64,7 +66,7 @@ public sealed partial class MainWindow : Window
         var position = transform.TransformPoint(new Windows.Foundation.Point(0, 0));
         MainScrollViewer.ChangeView(null, Math.Max(0, position.Y - 18), null);
 
-        foreach (var button in new[] { OverviewNavButton, HardwareNavButton, StorageNavButton, DiagnosticsNavButton })
+        foreach (var button in new[] { OverviewNavButton, HardwareNavButton, MonitoringNavButton, StorageNavButton, DiagnosticsNavButton })
         {
             button.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
             button.ClearValue(Control.ForegroundProperty);
