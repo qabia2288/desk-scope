@@ -41,8 +41,8 @@ jobs:
           "$hash  DeskScope-Preview-win-x64.zip" | Set-Content -Path (Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt") -Encoding ascii
 
           "### Preview package" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "- Executable verified: `DeskScope.App.exe`" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "- SHA-256: `$hash`" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "- Executable verified: DeskScope.App.exe" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "- SHA-256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Upload preview ZIP and checksum
         uses: actions/upload-artifact@v4
