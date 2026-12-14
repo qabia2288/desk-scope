@@ -124,5 +124,12 @@ public static class PhysicalStorageMappingReader
     }
 }
 
-public sealed record PhysicalStorageVolumeMapping(\n    int DiskIndex,\n    string DriveLetter,\n    int? PartitionIndex,\n    ulong? PartitionSizeBytes,\n    string PartitionType,\n    bool? IsBootPartition,\n    bool? IsPrimaryPartition);
+public sealed record PhysicalStorageVolumeMapping(
+    int DiskIndex,
+    string DriveLetter,
+    int? PartitionIndex,
+    ulong? PartitionSizeBytes,
+    string PartitionType,
+    bool? IsBootPartition,
+    bool? IsPrimaryPartition);
 public sealed record PhysicalStorageMappingResult(bool IsAvailable, IReadOnlyList<PhysicalStorageVolumeMapping> Mappings);
