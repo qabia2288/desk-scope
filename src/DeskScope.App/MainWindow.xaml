@@ -55,6 +55,7 @@
                 <StackPanel Grid.Row="3" Spacing="5">
                     <TextBlock Text="LOCAL MODE" FontSize="10" CharacterSpacing="110" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                     <TextBlock Text="Your system data stays on this PC." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                    <TextBlock x:Name="AppVersionText" Text="Version loading…" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                 </StackPanel>
             </Grid>
         </Border>

@@ -17,6 +17,7 @@ This checklist is for the first unsigned, self-contained Windows x64 ZIP. A succ
 - [ ] Launch `DeskScope.App.exe` without administrator elevation.
 - [ ] Record Windows edition, version, and build for the test report (do not include a device name).
 - [ ] Confirm the app opens without requiring a developer SDK or Visual Studio.
+- [ ] Confirm the version shown in the sidebar matches the expected preview version and artifact commit.
 - [ ] Confirm the Overview page populates or clearly reports unavailable data.
 - [ ] Navigate through Overview, Hardware, Monitoring, Storage, and Diagnostics.
 - [ ] Confirm refresh and the five-second monitoring updates do not freeze the UI.

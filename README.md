@@ -42,6 +42,10 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 
 GPU temperature/utilization telemetry, SMART health, driver management, startup management, and automated repair are not part of the current milestone. Physical-disk-to-volume mapping is best-effort WMI association data and may be unavailable on some storage configurations. Standard WMI metadata is not a reliable source for GPU sensor readings; sensor support needs a separate hardware-specific design and validation.
 
+## Versioning
+
+The app version is defined in `src/DeskScope.App/DeskScope.App.csproj` and displayed in the sidebar. Preview builds use semantic-versioning prerelease labels (for example, `0.1.0-preview.1`). Bug reports should include this displayed version or the exact commit when running from source.
+
 ## Technology
 
 - C# / .NET 10

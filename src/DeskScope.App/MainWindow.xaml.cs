@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Reflection;
 using DeskScope.Core.Diagnostics;
 using DeskScope.Core.Formatting;
 using DeskScope.Core.Models;
@@ -39,6 +40,12 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        var informationalVersion = typeof(MainWindow).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        var displayVersion = informationalVersion?.Split('+', 2)[0];
+        AppVersionText.Text = string.IsNullOrWhiteSpace(displayVersion)
+            ? "Version unavailable"
+            : $"Version {displayVersion}";
         StorageItems.ItemsSource = _volumes;
         GraphicsItems.ItemsSource = _graphics;
         DiagnosticsItems.ItemsSource = _diagnostics;
