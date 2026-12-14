@@ -13,6 +13,7 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 - Fixed storage volume capacity, free space, and usage percentage.
 - System-wide CPU utilization sampled through the Windows API.
 - Graphics adapter names, driver versions, video processor descriptors, and device status when Windows WMI reports them.
+- Advisory low-memory and low-storage-space checks with warning and critical levels.
 - Local refresh with no telemetry or network dependency.
 
 ## Goals
@@ -28,7 +29,7 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 | Area | Next scope |
 |---|---|
 | Hardware | GPU names, driver versions, processor descriptors, and WMI availability handling |
-| Diagnostics | A small set of read-only checks with explanations |
+| Diagnostics | Advisory memory and storage space thresholds; no automatic cleanup or system changes |
 | Reports | User-initiated export with privacy review |
 | History | Optional local snapshots |
 

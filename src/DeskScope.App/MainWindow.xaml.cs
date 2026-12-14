@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using DeskScope.Core.Diagnostics;
 using DeskScope.Core.Formatting;
 using DeskScope.Windows;
 using Microsoft.UI.Xaml;
@@ -10,12 +11,14 @@ public sealed partial class MainWindow : Window
     private readonly SystemSnapshotProvider _provider = new();
     private readonly ObservableCollection<VolumeViewModel> _volumes = [];
     private readonly ObservableCollection<GraphicsAdapterViewModel> _graphics = [];
+    private readonly ObservableCollection<DiagnosticViewModel> _diagnostics = [];
 
     public MainWindow()
     {
         InitializeComponent();
         StorageItems.ItemsSource = _volumes;
         GraphicsItems.ItemsSource = _graphics;
+        DiagnosticsItems.ItemsSource = _diagnostics;
         _ = RefreshAsync();
     }
 
@@ -60,6 +63,24 @@ public sealed partial class MainWindow : Window
             }
 
             GraphicsStatusText.Text = snapshot.GraphicsAdapterNote;
+
+            var findings = DiagnosticAnalyzer.Analyze(snapshot);
+            _diagnostics.Clear();
+            foreach (var finding in findings)
+            {
+                _diagnostics.Add(new DiagnosticViewModel(
+                    finding.Title,
+                    finding.Description,
+                    finding.Severity.ToString()));
+            }
+
+            DiagnosticsSummaryText.Text = findings.Count == 0
+                ? "No warnings"
+                : $"{findings.Count} finding(s)";
+            DiagnosticsEmptyText.Visibility = findings.Count == 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
             StatusText.Text = "Information is read locally. CPU sample represents total system utilization.";
         }
         catch (Exception ex)
@@ -79,4 +100,6 @@ public sealed partial class MainWindow : Window
         string DriverText,
         string VideoProcessorText,
         string StatusText);
+
+    private sealed record DiagnosticViewModel(string Title, string Description, string Severity);
 }

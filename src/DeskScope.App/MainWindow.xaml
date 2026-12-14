@@ -148,6 +148,29 @@
                     </ItemsControl>
                     <TextBlock x:Name="GraphicsStatusText" Text="GPU information has not been read yet." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                 </StackPanel>
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Diagnostics" FontSize="20" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="DiagnosticsSummaryText" Grid.Column="1" Text="Not checked" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ItemsControl x:Name="DiagnosticsItems">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="12" Padding="16" Margin="0,0,0,9">
+                                    <StackPanel Spacing="6">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Severity}" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="DiagnosticsEmptyText" Text="No resource warnings detected by the basic checks." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                    <TextBlock Text="Checks are advisory. DeskScope does not delete files or change Windows settings." TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </Grid>

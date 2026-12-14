@@ -26,3 +26,6 @@ The first provider reports OS description, processor identifier when exposed by 
 
 ## Graphics metadata
 The Windows collector queries `Win32_VideoController` through the read-only `System.Management` API for adapter name, driver version, video processor descriptor, and reported device status. The query is best-effort: if WMI is unavailable or returns no adapters, the snapshot contains an empty adapter list and a user-facing availability note. GPU temperatures and utilization are not inferred from WMI metadata.
+
+## Diagnostics
+Core evaluates the latest snapshot using simple advisory thresholds: available physical memory and free space on fixed volumes. A missing, zero, or internally inconsistent measurement is skipped. Findings contain a stable code, title, explanation, and severity. The analyzer is pure and does not execute commands, delete files, or change Windows configuration.

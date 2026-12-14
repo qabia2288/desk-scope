@@ -17,7 +17,8 @@
 
 ## Milestone 2 — Diagnostics
 - [ ] Read-only Windows event summaries
-- [ ] Explain checks and severity levels
+- [x] Explain basic memory and storage warnings with severity levels
+- [ ] Read-only Windows event summaries
 - [ ] User-reviewed HTML/JSON report export
 - [ ] Privacy redaction tests
 
