@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest a user-focused improvement for DeskScope
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      description: Explain the user need, not only the proposed implementation.
+      placeholder: I want to understand…
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe what DeskScope should show or do.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Measurement and Windows API considerations
+      description: If known, explain where the data comes from and what limitations may apply.
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy and safety considerations
+      description: Explain whether the idea would collect identifiers, persist data, contact a network, or change system state.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Project principles
+      options:
+        - label: This idea can remain local-first and read-only by default.
+          required: true
