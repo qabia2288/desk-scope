@@ -29,6 +29,8 @@ public sealed partial class MainWindow : Window
     private readonly SnapshotHistory _history = new();
     private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _refreshTimer;
     private bool _isRefreshing;
+    private NetworkTrafficSnapshot? _previousNetworkSample;
+    private DateTimeOffset? _previousNetworkCapturedAt;
     private SystemSnapshot? _latestSnapshot;
     private IReadOnlyList<DiagnosticFinding> _latestFindings = [];
 
@@ -267,6 +269,29 @@ public sealed partial class MainWindow : Window
             if (!_storageInventoryLoaded) await LoadStorageInventoryAsync();
             var sortByCpu = ProcessSortSelector.SelectedIndex == 1;
             var topProcesses = await Task.Run(() => _processMonitor.ReadTop(10, sortByCpu));
+            var networkSample = await Task.Run(NetworkTrafficReader.Read);
+            var networkCapturedAt = DateTimeOffset.UtcNow;
+            if (_previousNetworkSample is not null && _previousNetworkCapturedAt is DateTimeOffset previousAt)
+            {
+                var rates = NetworkRateCalculator.Calculate(
+                    _previousNetworkSample.BytesReceived,
+                    _previousNetworkSample.BytesSent,
+                    networkSample.BytesReceived,
+                    networkSample.BytesSent,
+                    networkCapturedAt - previousAt);
+                NetworkDownloadValueText.Text = FormatNetworkRate(rates.BytesReceivedPerSecond);
+                NetworkUploadValueText.Text = FormatNetworkRate(rates.BytesSentPerSecond);
+            }
+            else
+            {
+                NetworkDownloadValueText.Text = "Measuring…";
+                NetworkUploadValueText.Text = "Measuring…";
+            }
+            NetworkAdapterSummaryText.Text = networkSample.ActiveAdapterCount == 0
+                ? "No active Ethernet or Wi-Fi adapter counters available"
+                : $"Aggregated across {networkSample.ActiveAdapterCount} active Ethernet/Wi-Fi adapter(s) · rates are session-only";
+            _previousNetworkSample = networkSample;
+            _previousNetworkCapturedAt = networkCapturedAt;
             _latestSnapshot = snapshot;
             var sample = _history.Add(snapshot);
             _historyBars.Add(new HistoryBarViewModel(
@@ -379,6 +404,11 @@ public sealed partial class MainWindow : Window
     private sealed record ProcessViewModel(string Name, string ProcessId, string MemoryText, string CpuText);
 
     private sealed record HardwareItemViewModel(string Category, string Name, string Value);
+
+    private static string FormatNetworkRate(double bytesPerSecond) =>
+        double.IsFinite(bytesPerSecond) && bytesPerSecond >= 0
+            ? $"{ByteFormatter.Format((ulong)Math.Min(bytesPerSecond, ulong.MaxValue))}/s"
+            : "Unavailable";
 
     private sealed record HistoryBarViewModel(
         string Time,

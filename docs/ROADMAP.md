@@ -17,6 +17,7 @@
 - [x] Hardware inventory for CPU, RAM modules, motherboard, BIOS, and computer model
 - [x] Sidebar navigation to Overview, Hardware, Monitoring, Storage, and Diagnostics
 - [x] Dedicated Monitoring section for session history and top processes
+- [x] Live aggregate Ethernet/Wi-Fi throughput from Windows interface counters
 - [x] Read-only top process list with CPU and working-set memory sorting
 - [ ] GPU temperatures and utilization through a validated sensor integration
 

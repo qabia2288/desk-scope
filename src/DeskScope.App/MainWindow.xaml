@@ -208,6 +208,32 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="14" Padding="16">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Network throughput" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock Text="Live counters" Grid.Column="1" FontSize="11" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                            <StackPanel Spacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <FontIcon Glyph="&#xE896;" Foreground="#58C6A8"/>
+                                    <TextBlock Text="Download" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <TextBlock x:Name="NetworkDownloadValueText" Text="Measuring…" FontSize="22" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <FontIcon Glyph="&#xE898;" Foreground="#7C9CFF"/>
+                                    <TextBlock Text="Upload" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <TextBlock x:Name="NetworkUploadValueText" Text="Measuring…" FontSize="22" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="NetworkAdapterSummaryText" Text="Waiting for network counters…" FontSize="11" TextWrapping="Wrap" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                        <TextBlock Text="Rates are calculated from Windows interface byte counters between refreshes. Loopback and tunnel adapters are excluded; counters are not sent anywhere." FontSize="11" TextWrapping="Wrap" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                    </StackPanel>
+                </Border>
                 <StackPanel x:Name="ProcessSection" Spacing="12">
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                         <TextBlock Text="Top processes" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
