@@ -15,7 +15,9 @@ public sealed class DiagnosticReportWriterTests
 
         Assert.DoesNotContain("Private-Workstation", json);
         Assert.DoesNotContain("Personal Files", json);
-        Assert.Contains("\"schemaVersion\": 1", json);
+        Assert.Contains("\"schemaVersion\": 2", json);
+        Assert.Contains("\"fileSystem\": \"NTFS\"", json);
+        Assert.Contains("\"driveType\": \"Fixed\"", json);
         Assert.Contains("\"volume\"", json);
     }
 
