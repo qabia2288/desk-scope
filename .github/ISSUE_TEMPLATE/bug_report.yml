@@ -1,32 +1,77 @@
 name: Bug report
-description: Report a reproducible problem
+description: Report a reproducible problem without sharing private system data
 title: "[Bug]: "
 labels: ["bug"]
 body:
-  - type: textarea
-    id: problem
+  - type: markdown
     attributes:
-      label: What happened?
-      description: Describe the issue without including personal identifiers.
+      value: |
+        Please do not attach full diagnostic reports, serial numbers, MAC/IP addresses, Windows account names, device names, or unredacted screenshots. Share only the minimum information needed to reproduce the issue.
+  - type: input
+    id: app_version
+    attributes:
+      label: DeskScope version or commit
+      description: Use the version shown by the app, or the short Git commit if running from source.
+      placeholder: "Preview / commit"
     validations:
       required: true
   - type: input
-    id: windows
+    id: windows_version
     attributes:
       label: Windows version
-      placeholder: Windows 11 24H2
+      description: For example, Windows 11 24H2. Do not include a device name or product key.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did the issue occur?
+      options:
+        - Startup or navigation
+        - Overview
+        - Hardware inventory
+        - Monitoring or process list
+        - Storage inventory
+        - Diagnostics
+        - Report preview or export
+        - Preview package / publishing
+        - Other
     validations:
       required: true
   - type: textarea
-    id: steps
+    id: reproduction
     attributes:
       label: Steps to reproduce
+      description: List the smallest set of steps that consistently causes the issue.
+      placeholder: |
+        1. Open DeskScope
+        2. Select…
+        3. Observe…
     validations:
       required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional sanitized evidence
+      description: Add a short error message or cropped screenshot only after removing personal information and identifiers. Never upload a complete diagnostic report.
   - type: checkboxes
     id: privacy
     attributes:
-      label: Privacy check
+      label: Privacy and safety confirmation
       options:
-        - label: I removed serial numbers, usernames, and other personal information.
+        - label: I checked that this report contains no passwords, tokens, serial numbers, MAC/IP addresses, account names, or other private identifiers.
+          required: true
+        - label: I have not included a full diagnostic export or unredacted system screenshot.
           required: true

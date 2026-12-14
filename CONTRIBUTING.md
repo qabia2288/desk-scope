@@ -5,7 +5,9 @@ Thanks for considering a contribution.
 ## Before opening an issue
 - Search existing issues to avoid duplicates.
 - Include Windows version, app version/commit, and clear reproduction steps.
-- Remove personal data, serial numbers, device names, and account details from logs.
+- Use the bug report template for reproducible defects.
+- Remove personal data, serial numbers, device names, IP/MAC addresses, and account details from logs or screenshots.
+- Never attach a complete diagnostic export to a public issue.
 
 ## Pull requests
 - Keep changes focused and explain the user problem being solved.
