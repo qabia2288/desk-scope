@@ -130,6 +130,24 @@
                     </ItemsControl>
                     <TextBlock x:Name="StatusText" Text="System data is read locally. No information is uploaded." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                 </StackPanel>
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Graphics adapters" FontSize="20" FontWeight="SemiBold"/>
+                    <ItemsControl x:Name="GraphicsItems">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="12" Padding="16" Margin="0,0,0,9">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15"/>
+                                        <TextBlock Text="{Binding DriverText}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                        <TextBlock Text="{Binding VideoProcessorText}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="GraphicsStatusText" Text="GPU information has not been read yet." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </Grid>

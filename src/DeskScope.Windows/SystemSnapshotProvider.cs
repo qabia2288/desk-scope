@@ -10,6 +10,7 @@ public sealed class SystemSnapshotProvider : ISystemSnapshotProvider
     public async Task<SystemSnapshot> CaptureAsync(CancellationToken cancellationToken = default)
     {
         var cpuUsage = await ReadSystemCpuUsageAsync(cancellationToken).ConfigureAwait(false);
+        var graphics = await Task.Run(GraphicsAdapterReader.Read, cancellationToken).ConfigureAwait(false);
         var memory = ReadMemory();
         var volumes = DriveInfo.GetDrives()
             .Where(drive => drive.IsReady && drive.DriveType == DriveType.Fixed)
@@ -29,7 +30,9 @@ public sealed class SystemSnapshotProvider : ISystemSnapshotProvider
             cpuUsage,
             memory.Total,
             memory.Available,
-            volumes);
+            volumes,
+            graphics.Adapters,
+            graphics.Note);
     }
 
     private static async Task<double> ReadSystemCpuUsageAsync(CancellationToken cancellationToken)

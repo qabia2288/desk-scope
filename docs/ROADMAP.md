@@ -12,7 +12,8 @@
 - [x] Physical memory details
 - [x] Fixed storage volume overview
 - [x] Accurate system-wide CPU utilization
-- [ ] GPU details with graceful unsupported-device handling
+- [x] GPU names, driver versions, processor descriptors, and graceful WMI fallback
+- [ ] GPU temperatures and utilization through a validated sensor integration
 
 ## Milestone 2 — Diagnostics
 - [ ] Read-only Windows event summaries

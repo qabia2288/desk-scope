@@ -12,6 +12,7 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 - Physical memory totals and currently available memory.
 - Fixed storage volume capacity, free space, and usage percentage.
 - System-wide CPU utilization sampled through the Windows API.
+- Graphics adapter names, driver versions, video processor descriptors, and device status when Windows WMI reports them.
 - Local refresh with no telemetry or network dependency.
 
 ## Goals
@@ -26,17 +27,18 @@ DeskScope is an open-source desktop application for understanding a Windows PC. 
 
 | Area | Next scope |
 |---|---|
-| Hardware | GPU details with graceful unsupported-device handling |
+| Hardware | GPU names, driver versions, processor descriptors, and WMI availability handling |
 | Diagnostics | A small set of read-only checks with explanations |
 | Reports | User-initiated export with privacy review |
 | History | Optional local snapshots |
 
-GPU telemetry, temperatures, SMART health, driver management, startup management, and automated repair are not part of the current milestone. They require hardware-specific validation and explicit safety design.
+GPU temperature/utilization telemetry, SMART health, driver management, startup management, and automated repair are not part of the current milestone. Standard WMI metadata is not a reliable source for GPU sensor readings; sensor support needs a separate hardware-specific design and validation.
 
 ## Technology
 
 - C# / .NET 10
 - WinUI 3 (Windows App SDK)
+- Windows Management Instrumentation (WMI) through System.Management for basic GPU metadata
 - MVVM-oriented separation between UI and system services
 - xUnit for tests
 - GitHub Actions for continuous integration

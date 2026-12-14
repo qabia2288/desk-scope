@@ -23,3 +23,6 @@ DeskScope separates platform-neutral domain logic from Windows-specific system a
 
 ## Initial measurement scope
 The first provider reports OS description, processor identifier when exposed by Windows, logical processor count, total physical memory, fixed-volume capacity, and system-wide CPU utilization. CPU utilization is sampled over a short interval with the Windows `GetSystemTimes` API. The calculation accounts for the fact that Windows kernel time includes idle time; deterministic edge cases are covered by Core unit tests.
+
+## Graphics metadata
+The Windows collector queries `Win32_VideoController` through the read-only `System.Management` API for adapter name, driver version, video processor descriptor, and reported device status. The query is best-effort: if WMI is unavailable or returns no adapters, the snapshot contains an empty adapter list and a user-facing availability note. GPU temperatures and utilization are not inferred from WMI metadata.

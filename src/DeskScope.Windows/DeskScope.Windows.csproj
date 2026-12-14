@@ -6,6 +6,7 @@
     <AssemblyName>DeskScope.Windows</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.Management" Version="10.0.16" />
     <ProjectReference Include="..\DeskScope.Core\DeskScope.Core.csproj" />
   </ItemGroup>
 </Project>

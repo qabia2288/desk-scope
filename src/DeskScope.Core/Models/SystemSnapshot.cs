@@ -9,10 +9,18 @@ public sealed record SystemSnapshot(
     double SystemCpuUsagePercent,
     ulong TotalMemoryBytes,
     ulong AvailableMemoryBytes,
-    IReadOnlyList<StorageVolume> Volumes);
+    IReadOnlyList<StorageVolume> Volumes,
+    IReadOnlyList<GraphicsAdapter> GraphicsAdapters,
+    string GraphicsAdapterNote);
 
 public sealed record StorageVolume(string Name, string Label, ulong TotalBytes, ulong AvailableBytes)
 {
     public double UsedPercent =>
         TotalBytes == 0 ? 0 : (double)(TotalBytes - AvailableBytes) / TotalBytes * 100;
 }
+
+public sealed record GraphicsAdapter(
+    string Name,
+    string DriverVersion,
+    string VideoProcessor,
+    string Status);

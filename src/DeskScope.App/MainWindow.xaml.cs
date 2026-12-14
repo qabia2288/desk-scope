@@ -9,11 +9,13 @@ public sealed partial class MainWindow : Window
 {
     private readonly SystemSnapshotProvider _provider = new();
     private readonly ObservableCollection<VolumeViewModel> _volumes = [];
+    private readonly ObservableCollection<GraphicsAdapterViewModel> _graphics = [];
 
     public MainWindow()
     {
         InitializeComponent();
         StorageItems.ItemsSource = _volumes;
+        GraphicsItems.ItemsSource = _graphics;
         _ = RefreshAsync();
     }
 
@@ -46,6 +48,18 @@ public sealed partial class MainWindow : Window
                     $"{ByteFormatter.Format(volume.AvailableBytes)} free",
                     volume.UsedPercent));
             }
+
+            _graphics.Clear();
+            foreach (var adapter in snapshot.GraphicsAdapters)
+            {
+                _graphics.Add(new GraphicsAdapterViewModel(
+                    adapter.Name,
+                    $"Driver: {adapter.DriverVersion}",
+                    $"Video processor: {adapter.VideoProcessor}",
+                    $"Device status: {adapter.Status}"));
+            }
+
+            GraphicsStatusText.Text = snapshot.GraphicsAdapterNote;
             StatusText.Text = "Information is read locally. CPU sample represents total system utilization.";
         }
         catch (Exception ex)
@@ -59,4 +73,10 @@ public sealed partial class MainWindow : Window
     }
 
     private sealed record VolumeViewModel(string Name, string CapacityText, string FreeText, double UsedPercent);
+
+    private sealed record GraphicsAdapterViewModel(
+        string Name,
+        string DriverText,
+        string VideoProcessorText,
+        string StatusText);
 }
