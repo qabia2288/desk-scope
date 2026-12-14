@@ -56,6 +56,7 @@ This document describes what DeskScope currently measures, where the values come
 - DeskScope reads recent Warning, Error, and Critical metadata from the Windows System and Application event logs.
 - The displayed fields are timestamp, severity, provider, log name, and event ID.
 - Event message text and event payload data are intentionally not read or exported.
+- At most 10 recent matching events per log are read by default; the reader clamps configurable limits to 1–25 per log and presents results newest-first.
 - Event-log access can be restricted by Windows policy or permissions; unavailable logs are reported without blocking other diagnostics.
 
 ## Advisory diagnostics
