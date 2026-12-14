@@ -29,3 +29,6 @@ The Windows collector queries `Win32_VideoController` through the read-only `Sys
 
 ## Diagnostics
 Core evaluates the latest snapshot using simple advisory thresholds: available physical memory and free space on fixed volumes. A missing, zero, or internally inconsistent measurement is skipped. Findings contain a stable code, title, explanation, and severity. The analyzer is pure and does not execute commands, delete files, or change Windows configuration.
+
+## Report export
+The Core report writer produces JSON and standalone HTML from an immutable snapshot and diagnostic findings. Reports are generated only after the user invokes the save picker. The default schema intentionally omits the machine name and volume labels. HTML values from hardware metadata are encoded before insertion. The UI uses the Windows file save picker and writes only to the destination selected by the user.

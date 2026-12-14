@@ -43,6 +43,14 @@ public sealed class DiagnosticAnalyzerTests
     }
 
     [Fact]
+    public void Analyze_SkipsUnavailableMemoryReading()
+    {
+        var snapshot = CreateSnapshot(totalMemory: 1000, availableMemory: 0);
+
+        Assert.Empty(DiagnosticAnalyzer.Analyze(snapshot));
+    }
+
+    [Fact]
     public void Analyze_ReturnsNoFindingsWhenResourcesAreHealthy()
     {
         var snapshot = CreateSnapshot(

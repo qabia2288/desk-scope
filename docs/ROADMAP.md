@@ -16,10 +16,11 @@
 - [ ] GPU temperatures and utilization through a validated sensor integration
 
 ## Milestone 2 — Diagnostics
-- [ ] Read-only Windows event summaries
 - [x] Explain basic memory and storage warnings with severity levels
 - [ ] Read-only Windows event summaries
-- [ ] User-reviewed HTML/JSON report export
+- [x] User-initiated HTML/JSON report export with identifier minimization
+- [x] Initial privacy and HTML-encoding tests
+- [ ] User-facing preview and selective field controls
 - [ ] Privacy redaction tests
 
 ## Milestone 3 — History

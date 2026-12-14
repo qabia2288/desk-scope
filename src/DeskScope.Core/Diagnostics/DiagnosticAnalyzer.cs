@@ -17,7 +17,10 @@ public static class DiagnosticAnalyzer
 
         var findings = new List<DiagnosticFinding>();
 
+        // A zero reading is treated as unavailable: GlobalMemoryStatusEx can fail
+        // and the collector deliberately returns zero rather than inventing a value.
         if (snapshot.TotalMemoryBytes > 0 &&
+            snapshot.AvailableMemoryBytes > 0 &&
             snapshot.AvailableMemoryBytes <= snapshot.TotalMemoryBytes)
         {
             var availablePercent = (double)snapshot.AvailableMemoryBytes /

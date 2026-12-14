@@ -16,7 +16,9 @@ public sealed record SystemSnapshot(
 public sealed record StorageVolume(string Name, string Label, ulong TotalBytes, ulong AvailableBytes)
 {
     public double UsedPercent =>
-        TotalBytes == 0 ? 0 : (double)(TotalBytes - AvailableBytes) / TotalBytes * 100;
+        TotalBytes == 0 || AvailableBytes > TotalBytes
+            ? 0
+            : (double)(TotalBytes - AvailableBytes) / TotalBytes * 100;
 }
 
 public sealed record GraphicsAdapter(

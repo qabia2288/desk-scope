@@ -59,12 +59,20 @@
                         <TextBlock Text="System overview" FontSize="30" FontWeight="SemiBold"/>
                         <TextBlock Text="A clear picture of what's inside your PC." Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
                     </StackPanel>
-                    <Button x:Name="RefreshButton" Grid.Column="1" Click="RefreshButton_Click" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="ExportButton" Click="ExportButton_Click" IsEnabled="False">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xEDE1;"/>
+                            <TextBlock Text="Export report"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="RefreshButton" Click="RefreshButton_Click" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Glyph="&#xE72C;"/>
                             <TextBlock Text="Refresh"/>
                         </StackPanel>
                     </Button>
+                    </StackPanel>
                 </Grid>
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="16" Padding="22">
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
