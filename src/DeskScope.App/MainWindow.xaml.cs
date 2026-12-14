@@ -221,10 +221,10 @@ public sealed partial class MainWindow : Window
                     finding.Severity.ToString()));
             }
 
-            DiagnosticsSummaryText.Text = findings.Count == 0
+            DiagnosticsSummaryText.Text = findings.Length == 0
                 ? "No warnings"
-                : $"{findings.Count} finding(s)";
-            DiagnosticsEmptyText.Visibility = findings.Count == 0
+                : $"{findings.Length} finding(s)";
+            DiagnosticsEmptyText.Visibility = findings.Length == 0
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
