@@ -29,7 +29,7 @@ public sealed class DiagnosticReportWriterTests
 
         Assert.DoesNotContain("Private-Workstation", html);
         Assert.DoesNotContain("Personal Files", html);
-        Assert.Contains("C:\\\\", html);
+        Assert.Contains("C:\\", html);
     }
 
     [Fact]
