@@ -63,7 +63,7 @@ public sealed partial class MainWindow : Window
     private void NavigateTo(FrameworkElement target, Button activeButton)
     {
         var transform = target.TransformToVisual(ContentPanel);
-        var position = transform.TransformPoint(new Windows.Foundation.Point(0, 0));
+        var position = transform.TransformPoint(new global::Windows.Foundation.Point(0, 0));
         MainScrollViewer.ChangeView(null, Math.Max(0, position.Y - 18), null);
 
         foreach (var button in new[] { OverviewNavButton, HardwareNavButton, MonitoringNavButton, StorageNavButton, DiagnosticsNavButton })
