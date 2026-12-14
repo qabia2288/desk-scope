@@ -8,6 +8,7 @@ using Windows.Storage;
 using Windows.Storage.Pickers;
 using DeskScope.Windows;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 
 namespace DeskScope.App;
 
@@ -49,12 +50,67 @@ public sealed partial class MainWindow : Window
 
         try
         {
+            var formatSelector = new ComboBox
+            {
+                MinWidth = 220,
+                SelectedIndex = 0
+            };
+            formatSelector.Items.Add("JSON (.json)");
+            formatSelector.Items.Add("HTML (.html)");
+
+            var previewText = new TextBox
+            {
+                IsReadOnly = true,
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap,
+                MinWidth = 500,
+                MaxHeight = 320,
+                Text = DiagnosticReportWriter.CreateJson(_latestSnapshot, _latestFindings)
+            };
+
+            formatSelector.SelectionChanged += (_, _) =>
+            {
+                previewText.Text = formatSelector.SelectedIndex == 1
+                    ? DiagnosticReportWriter.CreateHtml(_latestSnapshot, _latestFindings)
+                    : DiagnosticReportWriter.CreateJson(_latestSnapshot, _latestFindings);
+            };
+
+            var previewContent = new StackPanel { Spacing = 10 };
+            previewContent.Children.Add(new TextBlock
+            {
+                Text = "Review the complete report before saving. Machine name and volume labels are excluded by default.",
+                TextWrapping = TextWrapping.Wrap
+            });
+            previewContent.Children.Add(formatSelector);
+            previewContent.Children.Add(previewText);
+
+            var previewDialog = new ContentDialog
+            {
+                Title = "Review diagnostic report",
+                Content = previewContent,
+                PrimaryButtonText = "Continue to save",
+                CloseButtonText = "Cancel",
+                DefaultButton = ContentDialogButton.Primary,
+                XamlRoot = ExportButton.XamlRoot
+            };
+
+            var previewResult = await previewDialog.ShowAsync();
+            if (previewResult != ContentDialogResult.Primary)
+            {
+                StatusText.Text = "Report export cancelled.";
+                return;
+            }
+
+            var isHtml = formatSelector.SelectedIndex == 1;
+            var extension = isHtml ? ".html" : ".json";
+            var reportContent = previewText.Text;
             var picker = new FileSavePicker
             {
                 SuggestedFileName = $"DeskScope-report-{DateTime.Now:yyyyMMdd-HHmmss}"
             };
-            picker.FileTypeChoices.Add("JSON report", new List<string> { ".json" });
-            picker.FileTypeChoices.Add("HTML report", new List<string> { ".html" });
+            picker.FileTypeChoices.Add(
+                isHtml ? "HTML report" : "JSON report",
+                new List<string> { extension });
             WinRT.Interop.InitializeWithWindow.Initialize(
                 picker,
                 WinRT.Interop.WindowNative.GetWindowHandle(this));
@@ -66,11 +122,7 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
-            var content = string.Equals(file.FileType, ".html", StringComparison.OrdinalIgnoreCase)
-                ? DiagnosticReportWriter.CreateHtml(_latestSnapshot, _latestFindings)
-                : DiagnosticReportWriter.CreateJson(_latestSnapshot, _latestFindings);
-
-            await FileIO.WriteTextAsync(file, content);
+            await FileIO.WriteTextAsync(file, reportContent);
             StatusText.Text = $"Report saved locally: {file.Name}. Review it before sharing.";
         }
         catch (Exception ex)
@@ -78,8 +130,6 @@ public sealed partial class MainWindow : Window
             StatusText.Text = $"Could not export the report: {ex.Message}";
         }
     }
-
-    private bool _isRefreshing;
 
     private async Task RefreshAsync()
     {

@@ -18,7 +18,7 @@
 ## Milestone 2 — Diagnostics
 - [x] Explain basic memory and storage warnings with severity levels
 - [ ] Read-only Windows event summaries
-- [x] User-initiated HTML/JSON report export with identifier minimization
+- [x] User-reviewed HTML/JSON preview and export with identifier minimization
 - [x] Initial privacy and HTML-encoding tests
 - [ ] User-facing preview and selective field controls
 - [ ] Privacy redaction tests
