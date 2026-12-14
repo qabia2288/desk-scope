@@ -21,6 +21,7 @@ public sealed partial class MainWindow : Window
     private readonly ObservableCollection<HistoryBarViewModel> _historyBars = [];
     private readonly SnapshotHistory _history = new();
     private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _refreshTimer;
+    private bool _isRefreshing;
     private SystemSnapshot? _latestSnapshot;
     private IReadOnlyList<DiagnosticFinding> _latestFindings = [];
 
